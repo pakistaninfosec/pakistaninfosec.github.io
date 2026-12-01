@@ -1,11 +1,11 @@
 {
-  "generated": "2026-12-01T04:04:43.511421+00:00",
+  "generated": "2026-12-01T22:58:24.060409+00:00",
   "summary": "Today's digest contains 611 vulnerabilities across 5 sources. 94 zero-day exploits detected, 44 actively exploited from CISA KEV, and 17 Pakistan CERT/NCCS advisories.",
   "stats": {
     "new": 611,
     "changed": 0,
     "removed": 0,
-    "total": 766925,
+    "total": 767536,
     "zeroday": 94,
     "exploited": 44,
     "pakistan": 17
@@ -5311,7 +5311,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-115626",
-      "cvss": "0.0",
+      "cvss": "6.1",
       "cwe": ""
     },
     {
@@ -5388,7 +5388,7 @@
     },
     {
       "id": "CVE-2026-133397",
-      "desc": "Joomla Extension - solidres.com - Unauthenticated cross-product variant price manipulation in Solidshop extension 1.0.0-1.8.0 - The cart add and update tasks did not verify that a requested variant belongs to the product being added, allowing unauthenticated users to order a product at the price and stock of another product's variant.",
+      "desc": "Joomla Extension - solidshop.app - Unauthenticated cross-product variant price manipulation in Solidshop extension 1.0.0-1.8.0 - The cart add and update tasks did not verify that a requested variant belongs to the product being added, allowing unauthenticated users to order a product at the price and stock of another product's variant.",
       "severity": "MEDIUM",
       "source": "NVD/NIST",
       "date": "2026-11-30",
@@ -5406,7 +5406,7 @@
     },
     {
       "id": "CVE-2026-133728",
-      "desc": "Joomla Extension - solidres.com - Unauthenticated information disclosure in variant lookup in Solidshop extension 1.0.0-1.8.0 - The variant lookup of the product page did not restrict results to the published product being viewed, disclosing the price and stock of variants of any product, including unpublished ones.",
+      "desc": "Joomla Extension - solidshop.app - Unauthenticated information disclosure in variant lookup in Solidshop extension 1.0.0-1.8.0 - The variant lookup of the product page did not restrict results to the published product being viewed, disclosing the price and stock of variants of any product, including unpublished ones.",
       "severity": "MEDIUM",
       "source": "NVD/NIST",
       "date": "2026-11-30",
@@ -5965,7 +5965,7 @@
     {
       "id": "CVE-2026-99812",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nfs/ntfs3: fix slab-out-of-bounds write in attr_insert_range()\n\nWhen fallocate(FALLOC_FL_INSERT_RANGE) grows a still-resident ntfs3\nattribute, attr_insert_range() shifts the inline data using the insert\nlength 'bytes' as both the destination offset and the copy size:\n\n  memmove(data + bytes, data, bytes);\n\nBoth are wrong: the shift must start at the insertion point 'vbo' and\nmove only the data past it (data_size - vbo). When bytes > data_size the\nmemmove runs off the end of the data_size + bytes buffer and overflows\nthe adjacent slab object.\n\nSince vbo < data_size is already enforced above, the reworked offsets stay\nwithin the data_size + bytes buffer and cannot under/overflow.\n\n  BUG: KASAN: slab-out-of-bounds in attr_insert_range (fs/ntfs3/attrib.c:2581)\n  Write of size 512 at addr ffff8880135e8b10 by task exploit/142\n   ...\n   __asan_memmove (mm/kasan/shadow.c:95)\n   attr_insert_range (fs/ntfs3/attrib.c:2581)\n   ntfs_fallocate (fs/ntfs3/file.c:618)\n   vfs_fallocate (fs/open.c:338)\n   __x64_sys_fallocate (fs/open.c:362)\n   ...",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -5977,7 +5977,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-99812",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -6037,7 +6037,7 @@
     {
       "id": "CVE-2026-99816",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nfs/ntfs3: take run_lock when freeing offs_folio in ni_decompress_file\n\nattr_wof_frame_info() allocates, caches and dereferences\nni->file.offs_folio under down_write(&ni->file.run_lock).\nni_decompress_file() frees the same folio with folio_put() without\ntaking run_lock. When a WOF externally-compressed file is opened for\nwrite, ni_decompress_file() can drop the last reference while a\nconcurrent O_RDONLY reader is dereferencing the folio in\nattr_wof_frame_info(), leading to a use-after-free:\n\n BUG: KASAN: use-after-free in attr_wof_frame_info (fs/ntfs3/attrib.c:1619)\n Read of size 4 at addr ffff8880120c9000 by task exploit\n Call Trace:\n  attr_wof_frame_info (fs/ntfs3/attrib.c:1619)\n  ni_read_frame (fs/ntfs3/frecord.c:2421)\n  ni_read_folio_cmpr (fs/ntfs3/frecord.c:1916)\n  ntfs_read_folio (fs/ntfs3/inode.c:648)\n  read_pages (mm/readahead.c:181)\n  page_cache_ra_unbounded (mm/readahead.c:292)\n  force_page_cache_ra (mm/readahead.c:364)\n  page_cache_sync_ra (mm/readahead.c:573)\n  filemap_get_pages (mm/filemap.c:2688)\n  filemap_read (mm/filemap.c:2806)\n  generic_file_read_iter (mm/filemap.c:2994)\n  ntfs_file_read_iter (fs/ntfs3/file.c:842)\n  vfs_read (fs/read_write.c:574)\n  __x64_sys_pread64 (fs/read_write.c:773)\n\nTake run_lock around the folio_put(), as is done for every other\naccess to ni->file.offs_folio.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -6049,7 +6049,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-99816",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -6109,7 +6109,7 @@
     {
       "id": "CVE-2026-99820",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nocfs2: fix array out of bound access in __ocfs2_find_path()\n\n__ocfs2_find_path() walks down the extent tree and records path by calling\nfind_path_ins(), which appends entry to path->p_node[].  It only has 5\nspots.\n\nA corrupted ocfs2 image whose extent block is pointing to itself causes\n__ocfs2_find_path() descent endlessly, writing past the end of\npath->p_node[] array.\n\n UBSAN: array-index-out-of-bounds in fs/ocfs2/alloc.c:677:14\n index 5 is out of range for type 'ocfs2_path_item [5]'\n Call Trace:\n  <TASK>\n  find_path_ins (fs/ocfs2/alloc.c:677 fs/ocfs2/alloc.c:1914)\n  __ocfs2_find_path.constprop.0 (fs/ocfs2/alloc.c:1882)\n  ocfs2_commit_truncate (fs/ocfs2/alloc.c:1924 fs/ocfs2/alloc.c:7286)\n  ocfs2_truncate_file (fs/ocfs2/file.c:515)\n  ocfs2_setattr (fs/ocfs2/file.c:1224)\n  notify_change (fs/attr.c:556)\n  do_truncate (fs/open.c:68)\n  do_ftruncate (fs/open.c:194 (discriminator 1))\n  ksys_ftruncate (fs/open.c:206)\n  __x64_sys_ftruncate (fs/open.c:211 fs/open.c:209 fs/open.c:209)\n\nCommit a406aff8c051 (\"ocfs2: validate l_tree_depth to avoid out-of-bounds\naccess\") already restricts el->l_tree_depth to be less than\nOCFS2_MAX_PATH_DEPTH, which is equal to 5.  However, does not handle the\ninfinite descent case.\n\nCheck if the el->l_tree_depth decreases on each descent.  Maximum descents\nare restricted to 4 and the path->p_node[] array does not overflow.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -6121,7 +6121,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-99820",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -7333,7 +7333,7 @@
     {
       "id": "CVE-2026-133640",
       "desc": "Asymmetric resource consumption (amplification) vulnerability in Apache Struts. The fix released for CVE-2026-104712 in Struts 6.12.0 and 7.4.0 does not cover all affected values. When a request parameter is bound to an arbitrary-precision decimal (java.math.BigDecimal) property that is then rendered as text through the property tag or a form field, the framework can still produce a response many orders of magnitude larger than the request, allowing an unauthenticated remote attacker to exhaust server CPU and outbound network capacity with sustained low-volume traffic. Applications that do not bind request parameters to BigDecimal properties, or never render such a property as text through the property tag or a form field, are not affected. Properties of other numeric types are not affected.\n\nThis issue affects Apache Struts: from 2.5.12 through 2.5.33, from 6.0.0 through 6.12.0, from 7.0.0 through 7.4.0.\n\nUsers are recommended to upgrade to version 6.13.0 or 7.5.0, which fixes the issue.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -7345,13 +7345,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-133640",
-      "cvss": "0.0",
+      "cvss": "7.5",
       "cwe": ""
     },
     {
       "id": "CVE-2026-133641",
       "desc": "Asymmetric resource consumption (amplification) vulnerability in Apache Struts. When a request parameter is bound to an arbitrary-precision decimal (java.math.BigDecimal) property that is then rendered through the number tag, or passed as an argument into a localized message, including the error message of a validator that rejects the value, the framework can build a string many orders of magnitude larger than the request that produced it. The string is built on the server whether or not it is sent to the client, allowing an unauthenticated remote attacker to exhaust server CPU and memory. Applications that do not bind request parameters to BigDecimal properties, or that neither render them with the number tag nor pass them into localized messages, are not affected. Properties of other numeric types are not affected.\n\nThis issue affects Apache Struts: from 2.5.12 through 2.5.33, from 6.0.0 through 6.12.0, from 7.0.0 through 7.4.0.\n\nUsers are recommended to upgrade to version 6.13.0 or 7.5.0, which fixes the issue.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -7363,7 +7363,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-133641",
-      "cvss": "0.0",
+      "cvss": "7.5",
       "cwe": ""
     },
     {
@@ -8089,7 +8089,7 @@
     {
       "id": "CVE-2026-100016",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nALSA: compress: reject buffer geometry change on gapless next_track\n\nsnd_compr_set_params() is invoked from the gapless next_track\nre-entry path, which calls snd_compr_allocate_buffer() again and lets\nbuffer_size change while total_bytes_available and\ntotal_bytes_transferred still hold values computed for the previous\nbuffer. snd_compr_calc_avail() then derives an avail/count value from\nthose stale counters against the new buffer_size, and\nsnd_compr_write_data() copy_from_user()s that many bytes into the\nnew, potentially smaller buffer, overflowing it with user-controlled\nlength and content.\n\nThe buffer is set up once, with the initial SET_PARAMS, and neither the\ncore nor the DSP expects it to change for a gapless track transition.\nDo not call snd_compr_allocate_buffer() on the next_track path and\nreject a request that changes the buffer geometry, so that the codec\nparameters that the driver receives match the buffer in use.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -8101,7 +8101,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100016",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -8269,7 +8269,7 @@
     {
       "id": "CVE-2026-100026",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nnetfilter: nf_reject: initialize IPCB at inet ingress\n\nThe inet ingress hook runs before ip_rcv_core() and ip6_rcv_core(), so\nneither IPCB nor IP6CB has been initialized when nft_reject_inet passes\na packet to nf_send_unreach() or nf_send_unreach6(). skb->cb can\ntherefore retain metadata from an earlier protocol layer.\n\nFor IPv4, icmp_send() treats IPCB(skb)->opt as parsed IPv4 options.\nStale option offsets can make __ip_options_echo() copy an\nattacker-controlled length into its 40-byte reply option buffer and\noverflow the stack. On an unpatched v7.2-rc5 kernel, the IPv4\nreproducer produced:\n\n  BUG: KASAN: stack-out-of-bounds in __ip_options_echo()\n  Write of size 255\n\nFor IPv6, icmpv6_send() consumes IP6CB(skb) as parsed IPv6 metadata. It\nalways uses iif for source selection and, when MIP6 is enabled, uses\ndsthao as an extension-header offset. These fields must not be stale.\n\nFor NF_INET_INGRESS, clear the address-family-specific control block and\nrestore its input interface before constructing the ICMP error.  This\nmatches similar initialization normally performed by ip_rcv_core() and\nip6_rcv_core().",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -8281,13 +8281,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100026",
-      "cvss": "0.0",
+      "cvss": "8.1",
       "cwe": ""
     },
     {
       "id": "CVE-2026-100027",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nlib/buildid: reject file offsets that do not fit in pgoff_t\n\nOn a 32-bit kernel, parsing the build ID of a crafted ELF file can copy\nfar more than the intended bytes into a 64-byte on-stack buffer in\n__build_id_parse(), corrupting the stack of whatever context fetches the\nbuild ID.  This might be reachable without privilege: perf records a build ID\nfor PERF_RECORD_MMAP2 on the no-fault path when a process mmaps its own file\n(build_id_parse_nofault() from perf_event_mmap()), and BPF build-id stack\nmaps do the same.\n\nfreader_get_folio() turns a 64-bit file offset into a page cache index\nwith file_off >> PAGE_SHIFT and passes it to filemap_get_folio().\npgoff_t is unsigned long, 32-bit on a 32-bit kernel, so an ELF64 e_phoff\nof 2^44 + k * PAGE_SIZE truncates to index k.  filemap_get_folio()\nreturns the cached folio at index k, whose folio_pos() is far below the\nrequested file_off.  In freader_fetch() the folio does not contain\nfile_off, so the \"crossing folio boundaries\" path computes\npart_sz = folio_off + folio_sz - file_off as a large u64 (file_off is\nmuch larger), and the following memcpy() truncates it to size_t and\ncopies a page into the 64-byte buffer.  On a 64-bit kernel the index is\nnot truncated, the folio is not cached and the fetch returns -EFAULT, so\nonly 32-bit kernels are affected.\n\nReject a file offset that cannot be represented as a page cache index\nbefore the lookup, so such a file fails the build ID parse cleanly as it\nalready does on 64-bit.\n\nReproduced on i386 under QEMU with CONFIG_STACKPROTECTOR_STRONG: mmapping\na crafted ELF (ELFCLASS64, e_phoff = 2^44) while a perf event with\nattr.build_id is open panics with \"stack-protector: Kernel stack is\ncorrupted in: __build_id_parse\"; with this patch the parse returns\n-EFAULT and the mmap completes cleanly.  Built for i386 with W=1, no new\nwarnings.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -8299,7 +8299,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100027",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -8341,7 +8341,7 @@
     {
       "id": "CVE-2026-100030",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nspi: ch341: handle transfers without a TX or RX buffer\n\nch341_transfer_one() unconditionally copies from trans->tx_buf into the\nTX packet and hands trans->rx_buf to usb_bulk_msg() for the readback.\n\nThe SPI core allows half-duplex transfers where either of the buffers\nis NULL, so a transfer without TX data crashes the kernel on the memcpy\nand a transfer without RX data makes usb_bulk_msg() store the received\ndata at address 0.\n\nThe CH341A clocks data in both directions on every transfer; there is\nno mode to disable a direction. Set SPI_CONTROLLER_MUST_TX and\nSPI_CONTROLLER_MUST_RX so the SPI core fills in dummy buffers for\nhalf-duplex transfers.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -8353,13 +8353,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100030",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
       "id": "CVE-2026-100031",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nRDMA/uverbs: Fix uobject leak in DMABUF release\n\nuverbs_dmabuf_release() treats a NULL uobj->context as an aborted\nallocation, but normal ufile cleanup also clears it. Closing the uverbs\nFD before the dma-buf FD therefore skips uverbs_uobject_release() and\nleaks the uobject and ufile references.\n\nClear dmabuf->priv before dma_buf_put() on allocation failure and use\nthat NULL pointer to identify an abort. Otherwise, always call\nuverbs_uobject_release(). This also avoids reading a freed uobject if\nrelease is deferred until after the allocation has been aborted.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -8371,13 +8371,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100031",
-      "cvss": "0.0",
+      "cvss": "7.0",
       "cwe": ""
     },
     {
       "id": "CVE-2026-100032",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nalpha: do not skip TLB shootdown IPIs for kthread-borrowed mms\n\nflush_tlb_mm(), flush_tlb_page() and flush_icache_user_page() skip the\nshootdown IPI when mm_users <= 1, on the assumption that no other CPU can\nbe running the mm. A task that borrows an mm through kthread_use_mm()\ntakes mmgrab() rather than mmget(), so it never appears in mm_users, and\nkthread_use_mm() may be handed an mm that is already the caller's\nactive_mm and loaded on that CPU. Such a CPU was not only left without\nan IPI, its mm->context[cpu] was cleared from under it.\n\nmm->context[cpu] is already the record of which CPUs hold an ASN for the\nmm. Test it rather than clearing it: take the shortcut only when no\nother CPU has one, and otherwise fall through to the IPI, which\ninvalidates those CPUs properly. A CPU that merely ran the mm in the\npast also holds a context and now costs an IPI, which errs in the safe\ndirection.\n\nChange ipi_flush_tlb_mm(), ipi_flush_icache_page() and the migration\ncallback ipi_flush_mm_and_page() to test current->mm, like\nipi_flush_tlb_page(). A CPU that only retains the mm lazily then clears\nits own slot through flush_tlb_other(), rather than publishing a new ASN\non every IPI or migration rendezvous. The migration callback still does\nits per-VA tbi() afterwards. Returning to the mm allocates a fresh ASN\nthrough ev5_switch_mm(), or through the direct-load path when\nkthread_use_mm() switches current's mm.\n\nOnce these historical slots are gone, the shortcut is available again\nif mm_users remains at most one and no other CPU has taken or kept a\ncontext. An explicit kthread_use_mm() borrower has current->mm set and\nstill receives the invalidate it needs.\n\nThe caller-side tests in flush_tlb_mm() and flush_icache_user_page()\nremain current->active_mm. A kernel thread that flushes its lazily held\nmm can therefore publish its own context slot. Those branches also\nperform the shortcut check, which excludes the calling CPU's slot, so\nleave them unchanged. This is distinct from a remote lazy CPU keeping\nits slot populated through repeated callbacks.\n\nTogether with the preceding patch, dropping these clearing loops leaves\nevery runtime write to mm->context[] targeting the writing CPU's own slot,\nso the array becomes a lockless publication of which CPUs may be using the\nmm, with a single writer per slot. Mark the two stores that are now\nobserved from other CPUs; flush_tlb_other() already uses WRITE_ONCE().\nThe uniprocessor flush_icache_user_page() is left alone, as nothing reads\nanother CPU's slot there, and init_new_context() runs before the mm is\nshared.\n\nOrder the slot reads after the page-table changes with smp_mb(). On the\npublishing CPU, the store in ev5_switch_mm() precedes the mb() in Alpha's\narch_spin_unlock(), when finish_lock_switch() drops the rq lock. This\nrelies on Alpha's unlock implementation, not a generic scheduler promise\nof a full barrier on unlock; document that reliance at the store. Also\nissue smp_mb() after publishing in __load_new_mm_context(), before loading\nand using the mm.\n\nThis covers every caller, including check_mmu_context(), which can\npublish a replacement after finish_lock_switch() has already run.\n\nThis requires the preceding removal of remote slot clearing from\nmigrate_flush_tlb_page(). It also requires the stale-TLB series to set\nneed_new_asn on both the reused and newly allocated ASN paths. Otherwise\nan IPI between finish_lock_switch() and check_mmu_context() can zero a\nnew slot while asn_lock is set, and the task can return to user space\nwith a live ASN that the shortcut cannot see.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -8389,13 +8389,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100032",
-      "cvss": "0.0",
+      "cvss": "7.0",
       "cwe": ""
     },
     {
       "id": "CVE-2026-100033",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nalpha: invalidate the local context in flush_tlb_mm()\n\nflush_tlb_mm() has the same caller-CPU omission that was fixed in\nflush_tlb_page(): when the target mm is not the calling CPU's active_mm\nnothing happens locally, and smp_call_function() handles only the other\nCPUs, so this CPU may later reuse the old ASN together with the\ntranslations it still holds.\n\nThe active_mm test itself is left alone here. That path calls\nflush_tlb_current(), which loads a fresh context through\n__load_new_mm_context() rather than issuing a targeted tbi() against\nwhatever ASN happens to be loaded, so it does not depend on which context\nis current.\n\nThe uniprocessor implementation in asm/tlbflush.h already has the missing\nbranch. Counted over a fork-heavy run, flush_tlb_mm() was entered with the\nmm not this CPU's active_mm 2934 times, and 632 times while otherwise idle.\n\nThe proposed Alpha hugetlb support routes hugetlb invalidations through\nflush_tlb_range(), which calls this function. Unmapping or migrating a\nhugetlb folio from another context will also need this local invalidate.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -8407,13 +8407,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100033",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
       "id": "CVE-2026-100034",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nalpha: fix the local TLB invalidate in the UP flush_tlb_page()\n\nThe uniprocessor flush_tlb_page() in asm/tlbflush.h has the same wrong\ntest as the SMP one: a targeted tbi() is only guaranteed to invalidate\nthe intended translations when the target mm's context is loaded, but\nthe gate is current->active_mm, which a lazily borrowed mm also\nsatisfies.\n\nTest current->mm instead. The else branch it falls to already exists\nhere, so unlike the SMP side this is the whole fix.\narch/alpha/kernel/smp.c is not built with CONFIG_SMP=n, so this is how\nthe same defect reaches a uniprocessor, where the flusher kworker\nnecessarily shares the only CPU with the writer.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -8425,13 +8425,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100034",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
       "id": "CVE-2026-100035",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nalpha: fix the local TLB invalidate in flush_tlb_page()\n\nflush_tlb_page() invalidates the calling CPU itself before asking the\nothers, and gates that on current->active_mm. For a non-executable vma\nthat means a targeted tbi(2, addr), which acts on the context currently\nloaded and is only guaranteed to invalidate the intended translations\nwhen the target mm's context is the loaded one. A lazy active_mm does\nnot establish that, so as in ipi_flush_tlb_page() the target mm's stale\ntranslations can survive, and nothing forces the old ASN to be retired\nafterwards.\n\nTest current->mm instead. A lazy caller then takes the flush_tlb_other()\nbranch added by the previous patch, retiring its local context. Adding\nthat branch first preserves the local invalidate at every step, including\non EV7 where a targeted tbi() against a foreign ASN appeared to work.\n\nWhich callers reach here with a foreign mm depends on the configuration.\nfolio_mkclean(), from the writeback flusher kworker that has no mm of its\nown, accounted for about half the calls during writeback of a shared\nmapping and none at all on anonymous memory. Those counts were measured\nwith CONFIG_COMPACTION=n: with COMPACTION=y, asm/pgtable.h overrides\nptep_clear_flush() to call migrate_flush_tlb_page(), which rendezvouses\nwith every CPU and handles the context itself, so folio_mkclean() does\nnot reach this function.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -8443,13 +8443,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100035",
-      "cvss": "0.0",
+      "cvss": "7.0",
       "cwe": ""
     },
     {
       "id": "CVE-2026-100036",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nalpha: invalidate the local context in flush_tlb_page()\n\nWhen the target mm is not the calling CPU's active_mm, flush_tlb_page()\ndoes nothing locally, and smp_call_function() reaches only the other CPUs.\nThis CPU may still hold translations for the mm and can later reuse the\nold ASN together with them.\n\nAdd the missing else branch. flush_tlb_other() clears mm->context[cpu] so\na fresh ASN is taken at the next switch. Add this before changing the\ncurrent->active_mm test to current->mm: that change will also send lazy\ncallers here, so their local invalidate must already be in place.\n\nThe uniprocessor implementations of flush_tlb_mm() and\nflush_icache_user_page() in asm/tlbflush.h and asm/cacheflush.h already\ncontain exactly this branch.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -8461,13 +8461,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100036",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
       "id": "CVE-2026-100037",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nalpha: only use a targeted tbi() when the target mm is really current\n\nipi_flush_tlb_page() gates a targeted tbi() on current->active_mm.\ntbi() acts on the address space context currently loaded on the CPU, so\nit is only guaranteed to reach an mm's translations when a thread of\nthat mm is running there. current->active_mm is not sufficient: under\nlazy TLB an idle or kernel task keeps an mm as its active_mm while a\ndifferent ASN is loaded, so the invalidate is issued against the wrong\ncontext and the stale entry can survive. Nothing retires the old ASN\nafterwards either, mm->context[cpu] still being valid, so the resuming\nthread can reuse it.\n\nTest current->mm instead and otherwise fall back to flush_tlb_other(),\nwhich clears mm->context[cpu] and forces a fresh ASN at the next switch\nwhatever is loaded now.\n\nFor an mm borrowed through kthread_use_mm(), patch 1 of this series\ninstalls the context before the task can take a shootdown IPI. The\ncurrent->mm test therefore covers that case as well.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -8479,13 +8479,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100037",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
       "id": "CVE-2026-100038",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nalpha: run check_mmu_context() from finish_arch_post_lock_switch()\n\ncheck_mmu_context() clears asn_lock and acts on need_new_asn, but it\nruns only as the tail of switch_to(), after alpha_switch_to() returns.\n\nA newly forked user task never gets there: its first context switch\nresumes at ret_from_fork and reaches schedule_tail() without returning\nto the code following alpha_switch_to().\n\nasn_lock is left set on that CPU, so the new user task can run with\ninterrupts enabled while shootdown IPIs keep taking the deferred path.\nThe handshake meant to complete those invalidations never runs.\n\nNew kernel threads also reach schedule_tail(), but context_switch()\ndoes not call switch_mm() for a task without an mm. They therefore do\nnot set asn_lock in the first place and are not affected by this bug.\n\nMove check_mmu_context() to finish_arch_post_lock_switch(), which is\ncalled by finish_task_switch() for both existing and newly created tasks.\nDrop the now redundant call from switch_to().\n\nThe hook runs after finish_lock_switch() releases the rq lock and enables\ninterrupts. An IPI arriving before asn_lock is cleared retires the slot\nthrough flush_tlb_other(); an IPI arriving afterwards can flush directly,\nsince PAL_swpctx has already installed the incoming context.\n\nSet need_new_asn whether ev5_switch_mm() reuses or allocates an ASN. An\nIPI in that interval can zero either slot. Without this, the allocated\ncase can return to user space with a live ASN but a zero context slot,\nwhich a later context-based shootdown shortcut could mistake for an\ninactive CPU. check_mmu_context() reloads only when the slot is zero.\n\nCall the hook unconditionally. Alpha selects ARCH_NO_PREEMPT, and neither\nkthread_use_mm() nor sched_force_init_mm() sleeps between the direct\nswitch and this hook. RCU_STRICT_GRACE_PERIOD can enable PREEMPT_COUNT,\nbut cannot make those callers migrate there. Testing preemptible() would\nonly leave asn_lock set in that configuration.\n\nThis requires the preceding direct-switch fix, \"alpha: load the MMU\ncontext when switch_mm() switches the current task\". It installs the\nborrowed context before kthread_use_mm() reaches this hook, so clearing\nasn_lock cannot expose a targeted invalidate against the wrong context.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -8497,13 +8497,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100038",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
       "id": "CVE-2026-100039",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nalpha: load the MMU context when switch_mm() switches the current task\n\nev5_switch_mm() only prepares the incoming PCB. The context is installed\nby PAL_swpctx, which alpha_switch_to() issues against that PCB on the way\nout of the scheduler.\n\nDirect callers reach switch_mm() without going through alpha_switch_to():\nkthread_use_mm(), which borrows an mm for the current kernel thread,\nsched_force_init_mm() on the CPU-hotplug teardown path, and\ndo_shoot_lazy_tlb(), which switches to init_mm from an IPI. None explicitly\nloads the context, so the task can carry on running under whatever was\nloaded before. For kthread_use_mm(), current->mm then names the borrowed\nmm even though its context has not been loaded. The other two callers\nchange active_mm while leaving current->mm NULL.\n\nThe stale page-table root need not be swapper_pg_dir; it may belong to a\nuser process that ran on the CPU earlier, and the kthread's user accesses\ncan then read and write that process's memory wherever the stale mappings\nallow. Translations taken that way can also end up tagged with the\nborrowed mm's ASN: ev5_switch_mm() writes that ASN into the PCB, which the\nnext PAL_swpctx installs against the stale ptbr. An address the stale\ntables do not map faults instead, and since do_page_fault() resolves\nfaults against current->mm without reloading the context, the same access\ncan fault again on return.\n\nsched_force_init_mm() needs CONFIG_HOTPLUG_CPU and do_shoot_lazy_tlb()\nneeds CONFIG_MMU_LAZY_TLB_SHOOTDOWN. Alpha selects neither, so only\nkthread_use_mm() is reachable in practice. Test the caller's identity\nrather than special-casing individual callers.\n\nThe scheduler passes the incoming task, which is not current until\nalpha_switch_to() runs; all three direct callers pass current. Test for\nthat and load the context the way activate_mm() does. All three run with\ninterrupts disabled across the switch, so this completes before any\nshootdown can be taken and needs no asn_lock handshake.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -8515,7 +8515,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100039",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -8629,7 +8629,7 @@
     {
       "id": "CVE-2026-100046",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nvirtiofs: validate fixed-output response length\n\nA short successful virtiofs response can leave the fixed-output portion of\nthe request argument buffer unwritten.  The completion path nevertheless\ncopies the full declared output to the request destination, allowing stale\nallocator contents to reach callers such as fuse_statfs().\n\nRequire successful fixed-output responses to contain their complete\ndeclared output.  Continue to permit a shorter final argument only for\nout_argvar requests.  Reject positive and internal restart error values\nand require valid error replies to be header-only.  The error already\nstored in the FUSE output header is returned by fuse_request_end(), so do\nnot copy output arguments from an error reply.\n\nThis was found by source review with AI assistance.  A header-only\nsuccessful FUSE_STATFS reply returned stale fields in nine of nine calls\nacross three boots.  The fixed kernel rejected the short response and\npreserved complete replies, valid negative-error replies, and\nvariable-output replies.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -8641,7 +8641,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100046",
-      "cvss": "0.0",
+      "cvss": "8.4",
       "cwe": ""
     },
     {
@@ -8719,7 +8719,7 @@
     {
       "id": "CVE-2026-100051",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nrds: fix out-of-bounds conn_path walks via handshake exthdrs\n\nBoth the lane and the connection-generation negotiation are driven by\nextension headers in handshake packets, and both are processed\nunconditionally, even on transports that are not multipath capable.\nA non-MP connection (t_mp_capable unset) owns exactly one\nrds_conn_path slot, so a peer claiming up to RDS_MPATH_WORKERS lanes\nmakes every subsequent fan-out walk conn->c_path[0..7] at 504-byte\nstrides past the single allocated slot (KASAN: \"Read of size 8 in\nrds_conn_path_connect_if_down\"); the generation negotiation opens a\nsimilar out-of-bounds walk on the same array.\n\nOnly process handshake extension headers when the connection's\ntransport is multipath capable, so a peer can never make us walk\nlanes that do not exist.  Both call sites in rds_recv_incoming() are\ngated.\n\nThis is a port of the Oracle UEK fix for the same issue, picked up\nwhere Paula's series of the same change left off.\n\nThis issue was discovered by Tencent CodeBuddy Security.",
-      "severity": "MEDIUM",
+      "severity": "CRITICAL",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -8731,7 +8731,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100051",
-      "cvss": "0.0",
+      "cvss": "9.8",
       "cwe": ""
     },
     {
@@ -8755,7 +8755,7 @@
     {
       "id": "CVE-2026-100053",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nublk: let STOP_DEV cancel the server's commands before its release\n\nSTOP_DEV cancels the fetched commands after dropping ub->mutex, so\nSTART_DEV and FETCH can run in between:\n\n  STOP_DEV                          START_DEV / FETCH\n  lock ub->mutex\n    ublk_stop_dev_unlocked()        (not started: does nothing)\n  unlock ub->mutex\n                                    START_DEV goes live, schedules scan\n                                    FETCH publishes a new command\n  cancel_work_sync(scan)            cancels the new disk's scan\n  ublk_cancel_dev()                 takes the new command: NULL io->cmd\n                                    on a queue which isn't canceling\n\nA START_DEV after STOP_DEV also goes live over the canceled commands.\n\nHold a reference on the server's /dev/ublkcN while canceling:\n\n  STOP_DEV\n  lock ub->mutex\n    ublk_stop_dev_unlocked()\n    cancel_work_sync(scan)\n    server attached: take a reference on its file, set STOPPING\n  unlock ub->mutex\n  ublk_cancel_dev()\n  drop the reference\n\n - STOPPING makes FETCH and PREP get UBLK_IO_RES_ABORT and START_DEV\n   -EBUSY; a START_DEV or END_USER_RECOVERY waiting for the device\n   to get ready wakes up too; the reset in the server's release\n   clears it\n - the release can't run before the reference is dropped, so no new\n   server can attach, and the cancel only meets this server's commands\n - the cancel still runs after the unlock: io_uring_cmd_done() may take\n   uring_lock, under which FETCH takes ub->mutex\n\nublk_ch_open() saves the file in ->ch_file and ublk_ch_release() clears\nit, under cancel_mutex. The release runs after the last reference is\ngone, so take ours with file_ref_get(). Drop it with __fput_sync(): if\nit is the last one, fput() would defer the release to this task, which\nDEL_DEV then makes wait for the device to be freed.\n\nA server which opened the device but hasn't fetched is stopped too.\nDocument what a server sees after STOP_DEV in ublk.rst.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -8767,13 +8767,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100053",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
       "id": "CVE-2026-100054",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nublk: mark the batch fetch command cancelable before linking it\n\nUBLK_U_IO_FETCH_IO_CMDS has the same order problem as the per-io\ncommands: ublk_batch_attach() links the fetch command into fcmd_head\nand marks it cancelable only after dropping evts_lock. A cancel from\nthe control path (ublk_batch_cancel_queue()) can take it in between and\ncomplete it, and the later mark puts a completed request on io_uring's\ncancelable list.\n\nMark it before linking it. evts_lock orders the mark before the link,\nwhich is where the cancel finds it.\n\nBatch commands are not bounced to task work, so they can run from io-wq\nwithout uring_lock, and io_uring's cancel walk can now find a fetch\ncommand before it is linked. Two things make that safe:\n\n - initialize fcmd->node: it came from kzalloc(), so list_empty() saw a\n   linked node and ublk_batch_cancel_cmd() would list_del_init() NULL\n   pointers\n - on the -ENODEV path, complete the command with io_uring_cmd_done()\n   before freeing fcmd: that removes it from the cancelable list under\n   uring_lock, after which nothing can see fcmd\n\nAlso use data->cmd instead of fcmd->cmd after dropping evts_lock: once\nfcmd is linked and not the active one, a control-path cancel may\ncomplete and free it.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -8785,13 +8785,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100054",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
       "id": "CVE-2026-100055",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nublk: mark the io command cancelable before publishing it\n\nFETCH, COMMIT_AND_FETCH and NEED_GET_DATA publish the command in io->cmd\nbefore marking it cancelable. A cancel from the control path (STOP_DEV,\nQUIESCE_DEV) can complete it in between:\n\n  issue path                       control-path cancel\n  io->cmd = C\n                                   take C, io_uring_cmd_done(C):\n                                     C not marked, nothing to unlink\n  ublk_prep_cancel(C)\n    the completed C is linked on the cancelable list\n  ring exit: the cancel walk hits it → GPF (KASAN, with a delay added)\n\nMark the command before ublk_fill_io_cmd() publishes it. The handlers\nrun with uring_lock held, as io_uring's cancel walk does, so marking\ntakes no lock and the walk can't see a marked command before it is\npublished. smp_wmb() orders the mark before the io->cmd store; the\ncancel loads cmd with READ_ONCE(io->cmd) before reading cmd->flags.\n\nA marked command has to be completed by io_uring_cmd_done(), so a failed\nFETCH and the inline UBLK_IO_RES_OK of NEED_GET_DATA now do that. The CQE\nis the same.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -8803,7 +8803,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100055",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -9277,7 +9277,7 @@
     {
       "id": "CVE-2026-100095",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nf2fs: check every cur_*_segno[] entry on readonly images\n\nsanity_check_ckpt() bounds-checks cur_node_segno[] and cur_data_segno[]\nagainst main_segs, but on an image with the RO feature the goto that skips\nthe duplicate-segno cross-checks also leaves the enclosing loop, so only\nindex 0 of each array is ever checked.\n\nAn unchecked index reaches __set_sit_entry_type() through build_curseg() ->\nreset_curseg(), which writes se->type through &sit_i->sentries[segno]. With\nsegment_count_main 120 and cur_data_segno[1] set to 200, KASAN reports\nthree out-of-bounds writes during mount and the mount then succeeds.\n\nUse continue so every index is bounds-checked, and skip the node-vs-data\ncross-check explicitly, which is the other thing the old goto skipped.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -9289,7 +9289,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100095",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -9331,7 +9331,7 @@
     {
       "id": "CVE-2026-100098",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nnvmet: zns: don't leak stale memory in zone management receive\n\nA Zone Management Receive report returns the full buffer the host asked\nfor, but nvmet_bdev_zone_zmgmt_recv_work() writes only the 8-byte\nNumber of Zones field and one 64-byte descriptor for each matching zone\nthat fits. The 56 reserved header bytes and every descriptor slot past\nthe last match keep whatever the buffer held before. A 4096-byte report\ncovering a single zone leaves 4024 bytes unwritten.\n\nThe tcp, rdma and fc transports allocate that buffer with sgl_alloc()\nand pci-epf with kmalloc(), none with __GFP_ZERO, and on success each\nsends the whole buffer to the host (nvmet_setup_c2h_data_pdu() for\ntcp), so the host receives old kernel memory from the target.\n\nnvmet_bdev_execute_zone_mgmt_recv() also never checks the transport\ndata length against NUMD, so on transports where the host sets that\nlength, the buffer sent back can be much larger than the report NUMD\ndescribes. pci-epf derives its data length from NUMD, so the length\ncheck below does not apply there, but the zeroing still covers the\nreport.\n\nReject a data length that does not match NUMD with\nnvmet_check_transfer_len(), as nvmet_bdev_execute_zone_append() does,\nand zero the report with nvmet_zero_sgl() before filling it. Zeroing\nNUMD bytes is only enough because of the length check, so the two go\ntogether.\n\nAllocating with __GFP_ZERO in the transports would also close the leak,\nbut it adds a memset to every read command to fix one handler, so the\ntransports are left alone.\n\nTested over the loop, tcp, rdma and fc transports with a zoned\nnull_blk namespace: before this patch, zone reports carried stale bytes\nand a data length larger than NUMD was accepted; with it, reports are\nfully initialized and such a length fails with Data SGL Length Invalid.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -9343,13 +9343,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100098",
-      "cvss": "0.0",
+      "cvss": "7.5",
       "cwe": ""
     },
     {
       "id": "CVE-2026-100099",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nnvme: bound FDP config log reads to the received buffer\n\nnvme_query_fdp_granularity() parses the FDP Configurations log using\nsizes the controller returns, without checking that they fit the buffer\nit was given.  The log size is only bounded from above before\nkvmalloc(), so a size below the log header makes\nle16_to_cpu(h->numfdpc) read past the allocation, and a size of zero\nyields ZERO_SIZE_PTR and faults.  Each configuration descriptor is then\ndereferenced (dsze while walking, and nrg and runs on the selected one)\nwithout checking that the whole descriptor lies within the buffer, so a\ndescriptor at or past the end is read out of bounds.  The out-of-bounds\nruns value is then exposed to userspace through\n/sys/block/nvmeXnY/queue/write_stream_granularity.\n\nA device-supplied dsze that is not a multiple of eight also leaves the\nfollowing descriptors unaligned, and the structure is not packed, so\nreading nrg and runs from one can fault on architectures without\nefficient unaligned access.\n\nA malicious or buggy controller triggers this during namespace scan with a\nshort FDP Configurations log:\n\n[    1.104828] BUG: KASAN: slab-out-of-bounds in nvme_alloc_ns+0x39a6/0x4480\n[    1.104848] Read of size 8 at addr ffff888009fd8fe0 by task kworker/u8:3/52\n[    1.104852]\n[    1.104857] CPU: 1 UID: 0 PID: 52 Comm: kworker/u8:3 Not tainted 7.3.0-rc6-00063-g0c2669a9f4a1 #1 PREEMPT(lazy)\n[    1.104862] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org 04/01/2014\n[    1.104866] Workqueue: async async_run_entry_fn\n[    1.104873] Call Trace:\n[    1.104876]  <TASK>\n[    1.104878]  dump_stack_lvl+0x66/0xa0\n[    1.104886]  print_report+0xd0/0x630\n[    1.104893]  ? nvme_alloc_ns+0x39a6/0x4480\n[    1.104897]  ? __virt_addr_valid+0x209/0x3f0\n[    1.104903]  ? nvme_alloc_ns+0x39a6/0x4480\n[    1.104907]  kasan_report+0xe4/0x120\n[    1.104913]  ? nvme_alloc_ns+0x39a6/0x4480\n[    1.104919]  nvme_alloc_ns+0x39a6/0x4480\n[    1.104926]  ? __pfx_nvme_alloc_ns+0x10/0x10\n[    1.104931]  ? check_prev_add+0xfd/0xe80\n[    1.104942]  ? lock_acquire+0x18d/0x300\n[    1.104948]  ? nvme_find_get_ns+0xbb/0x2e0\n[    1.104952]  ? find_held_lock+0x2b/0x80\n[    1.104956]  ? nvme_find_get_ns+0x221/0x2e0\n[    1.104962]  ? nvme_find_get_ns+0x231/0x2e0\n[    1.104967]  ? nvme_scan_ns+0x2e1/0x8d0\n[    1.104971]  ? kfree+0x2e5/0x510\n[    1.104976]  ? __lock_acquire+0x570/0x1b00\n[    1.104982]  nvme_scan_ns+0x56a/0x8d0\n[    1.104987]  ? __pfx_nvme_scan_ns+0x10/0x10\n[    1.104994]  ? lockdep_hardirqs_on_prepare+0xdc/0x190\n[    1.104999]  ? trace_hardirqs_on+0x18/0x160\n[    1.105005]  ? kvm_clock_get_cycles+0x19/0x40\n[    1.105011]  ? __pfx_nvme_scan_ns_async+0x10/0x10\n[    1.105015]  async_run_entry_fn+0x8d/0x290\n[    1.105020]  process_one_work+0x8ac/0x1b00\n[    1.105029]  ? __pfx_process_one_work+0x10/0x10\n[    1.105034]  ? lock_acquire+0x18d/0x300\n[    1.105040]  ? lock_is_held_type+0x8f/0x100\n[    1.105046]  ? __pfx_async_run_entry_fn+0x10/0x10\n[    1.105050]  worker_thread+0x4ee/0xe70\n[    1.105056]  ? lockdep_hardirqs_on_prepare+0xdc/0x190\n[    1.105061]  ? trace_hardirqs_on+0x18/0x160\n[    1.105066]  ? __pfx_worker_thread+0x10/0x10\n[    1.105071]  ? __pfx_worker_thread+0x10/0x10\n[    1.105076]  kthread+0x2ce/0x3b0\n[    1.105080]  ? __pfx_kthread+0x10/0x10\n[    1.105085]  ret_from_fork+0x52e/0x780\n[    1.105090]  ? __pfx_ret_from_fork+0x10/0x10\n[    1.105094]  ? __switch_to+0x572/0xde0\n[    1.105101]  ? __pfx_kthread+0x10/0x10\n[    1.105105]  ret_from_fork_asm+0x1a/0x30\n[    1.105114]  </TASK>\n[    1.105116]\n[    1.105117] Allocated by task 52:\n[    1.105119]  kasan_save_stack+0x33/0x60\n[    1.105123]  kasan_save_track+0x14/0x30\n[    1.105126]  __kasan_kmalloc+0x8f/0xa0\n[    1.105129]  __kvmalloc_node_noprof+0x2e1/0x820\n[    1.105134]  nvme_alloc_ns+0x1097/0x4480\n[    1.105138]  nvme_scan_ns+0x56a/0x8d0\n[    1.105142]  async_run_entry_fn+0x8d/\n---truncated---",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -9361,13 +9361,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100099",
-      "cvss": "0.0",
+      "cvss": "8.6",
       "cwe": ""
     },
     {
       "id": "CVE-2026-100100",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nnvmet: require authentication before property set\n\nI/O queues do not perform independent DH-HMAC-CHAP authentication.  They\ninstead rely on authentication of the controller's admin queue.  Fabrics\nproperty commands, however, are dispatched before the general admin command\nauthentication check.\n\nAn unauthenticated peer can consequently set CC.EN, connect an I/O queue,\nand access a namespace after admin CONNECT reported that authentication was\nrequired.  Reject PROPERTY_SET until the admin queue has authenticated.\nTargets without a configured authentication key are unchanged.\n\nThis was found by source review with AI assistance.  A localhost NVMe/TCP\nwire reproducer retrieved a known 4 KiB namespace block in two independent\nboots without completing AUTH_SEND or AUTH_RECEIVE.  With this change,\nPROPERTY_SET returned NVME_SC_AUTH_REQUIRED and the namespace data was not\nreturned; the no-authentication control continued to work.",
-      "severity": "MEDIUM",
+      "severity": "CRITICAL",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -9379,7 +9379,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100100",
-      "cvss": "0.0",
+      "cvss": "9.8",
       "cwe": ""
     },
     {
@@ -9547,7 +9547,7 @@
     {
       "id": "CVE-2026-138813",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nnvmet: free the bvec on file namespace range errors\n\nnvmet_file_execute_rw() allocates the bvec before\nnvmet_file_execute_io() checks whether the request fits in the backing\nfile. If the request extends beyond the file, nvmet_file_execute_io()\ncalls nvmet_req_complete() to return an error. This skips\nnvmet_file_io_done(), so the allocated memory is never freed. Repeated\nrequests can exhaust memory.\n\nUse nvmet_file_io_done() to free the bvec before returning the range\nerror to the client.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -9559,13 +9559,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-138813",
-      "cvss": "0.0",
+      "cvss": "7.5",
       "cwe": ""
     },
     {
       "id": "CVE-2026-138814",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nnvme-auth: fail when the controller does not authenticate itself\n\nnvme_auth_process_dhchap_success1() returns success as soon as the\ncontroller clears the rvalid flag in its DH-HMAC-CHAP success1 message,\nwithout looking at whether the host had asked the controller to\nauthenticate.  A host configured with a controller secret sends a\nchallenge in its reply, computes the expected controller response, and\nsets chap->bi_directional; if the controller then answers with\nrvalid = 0 the response is never compared, the host still sends\nsuccess2, and the queue is marked as authenticated.\n\nA malicious or man-in-the-middle controller therefore only has to clear\none flag to turn the configured bidirectional authentication into a\none-way one, without holding any secret of its own.  The target side\nalready treats the mirror image of this as fatal: when the host supplied\na challenge but no controller key is configured, nvmet_auth_success1()\nfails the authentication rather than answering with rvalid = 0.\n\nRefuse the connection if the controller returns no response although\nbidirectional authentication was requested.  chap->bi_directional is the\nright condition rather than ctrl->ctrl_key, because secure concatenation\nsends a challenge only to derive the PSK and deliberately clears\nbi_directional; a one-way setup without a controller secret keeps\nreturning success as before.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -9577,7 +9577,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-138814",
-      "cvss": "0.0",
+      "cvss": "7.4",
       "cwe": ""
     },
     {
@@ -9601,7 +9601,7 @@
     {
       "id": "CVE-2026-138816",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nnvme-rdma: don't complete a request after a bogus remote invalidation\n\nWhen a remote invalidation names an rkey that is not the one we handed out\nfor this request, nvme_rdma_process_nvme_rsp() logs and schedules error\nrecovery, then falls through to nvme_rdma_end_request().  The request is\ncompleted with req->mr never invalidated, and nvme_rdma_unmap_data() hands\nit back with ib_mr_pool_put(), which only puts it on a list.  The rkey\nstays valid and still maps the pages the completed read filled, so a\ncontroller that sent the bogus invalidation can write into those pages\nafter pread() has returned.\n\nReturn instead, the way the local invalidation path below already does,\nand leave the request for error recovery to cancel.",
-      "severity": "MEDIUM",
+      "severity": "CRITICAL",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -9613,7 +9613,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-138816",
-      "cvss": "0.0",
+      "cvss": "9.8",
       "cwe": ""
     },
     {
@@ -9691,7 +9691,7 @@
     {
       "id": "CVE-2026-138821",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nfbdev: sh_mobile_lcdc: check for fb_deferred_io_init() error\n\nfb_deferred_io_init() allocates deferred I/O state, populating\ninfo->fbdefio_state, or leaving it NULL if an error occurs.\n\nCurrently sh_mobile_lcdc_start() ignores its return value.\n\nTherefore if an error arises in fb_deferred_io_init() (for instance, due\nto an allocation failure) info->fbdefio_state is left NULL.\n\nWhen the file is subsequently opened, fb_open() will dereference a NULL\npointer (calling fb_deferred_io_open()).\n\nFix this by checking for the error.\n\nAlso clear info->fbdefio in that case, so that sh_mobile_lcdc_stop() does\nnot attempt to clean up deferred I/O state that was never initialised.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -9703,7 +9703,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-138821",
-      "cvss": "0.0",
+      "cvss": "7.0",
       "cwe": ""
     },
     {
@@ -10015,7 +10015,7 @@
     {
       "id": "CVE-2026-138839",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nm68k: Fix seccomp filtering on ColdFire and 68000\n\nm68k selects HAVE_ARCH_SECCOMP_FILTER for all configurations, but the\nColdFire and 68000 syscall entry paths only branch to\nsyscall_trace_enter() for TIF_SYSCALL_TRACE. TIF_SECCOMP alone falls\nthrough to syscall dispatch, leaving installed filters ineffective.\n\nTest the combined TIF_SYSCALL_TRACE and TIF_SECCOMP mask in both paths\nand route either flag through the existing slow path. Leave the classic\nMMU syscall entry implementation unchanged.\n\nValidated the combined test under QEMU mcf5208evb (ColdFire): filters\ndenying getpid, openat, unlinkat, and reboot each returned -EPERM. A\nclassic-MMU control (q800) denied the filtered getpid syscall both before\nand after this change. The 68000 path shares the same source-level\nomission and receives the identical masked test but was not separately\nemulated. Compile-tested W=1 with CONFIG_SECCOMP_FILTER=y on both\nm5208evb_defconfig and a custom no-MMU UCSIMM configuration; the latter\nbuilt arch/m68k/68000/entry.o and vmlinux.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-11-30",
       "pakistan": false,
@@ -10027,7 +10027,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-138839",
-      "cvss": "0.0",
+      "cvss": "8.8",
       "cwe": ""
     },
     {

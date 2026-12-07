@@ -1,13 +1,13 @@
 {
-  "generated": "2026-12-07T07:48:15.163254+00:00",
-  "summary": "Today's digest contains 612 vulnerabilities across 5 sources. 95 zero-day exploits detected, 45 actively exploited from CISA KEV, and 17 Pakistan CERT/NCCS advisories.",
+  "generated": "2026-12-07T21:29:53.909397+00:00",
+  "summary": "Today's digest contains 613 vulnerabilities across 5 sources. 96 zero-day exploits detected, 46 actively exploited from CISA KEV, and 17 Pakistan CERT/NCCS advisories.",
   "stats": {
-    "new": 612,
+    "new": 613,
     "changed": 0,
     "removed": 0,
-    "total": 774884,
-    "zeroday": 95,
-    "exploited": 45,
+    "total": 775497,
+    "zeroday": 96,
+    "exploited": 46,
     "pakistan": 17
   },
   "sources": [
@@ -21,7 +21,7 @@
     },
     {
       "name": "CISA KEV",
-      "count": 45
+      "count": 46
     },
     {
       "name": "Pakistan CERT",
@@ -354,6 +354,25 @@
       ],
       "url": "https://nccs.pk/NCCSBlog/TWICS.html",
       "cvss": "5.5",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-145693",
+      "desc": "Microsoft Exchange Server contains an improper neutralization of input during web page generation vulnerability in Outlook on the web. An unauthenticated attacker can send a specially crafted email that, when viewed by a user in OWA, can execute attacker-controlled script in the user's session, allowing the attacker to read or send mail as that user.",
+      "severity": "CRITICAL",
+      "source": "CISA KEV",
+      "date": "2026-12-07",
+      "pakistan": false,
+      "zeroday": true,
+      "tags": [
+        "cisa",
+        "kev",
+        "actively-exploited",
+        "zero-day",
+        "Actively Exploited"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145693",
+      "cvss": "9.0",
       "cwe": ""
     },
     {
@@ -4796,7 +4815,7 @@
     {
       "id": "CVE-2026-143466",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nipv6: Remove IPV6_ADDRFORM.\n\nRecently, IPV6_ADDRFORM has received many AI-driven bug reports.\nFixing them properly would needlessly churn the fast paths in TCP\nand UDP.\n\nIPV6_ADDRFORM was initially introduced in RFC 2133 in 1997,\nbut only two years later, it was removed from RFC 2553 in 1999.\n\nIn 2026, modern applications natively support dual-stack sockets;\nnotably, systemd's socket activation does not use IPV6_ADDRFORM.\n\nAlso, getsockopt(IPV6_ADDRFORM) can be replaced with SO_DOMAIN.\n\nLet's remove IPV6_ADDRFORM.\n\nLater, we can remove sk->sk_prot_creator and revert commit\nc26c192c3d48 (\"udp: properly deal with xfrm encap and ADDRFORM\").",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -4808,7 +4827,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143466",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -4886,7 +4905,7 @@
     {
       "id": "CVE-2026-143471",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nipvs: fix problems during connection deletion\n\nSashiko reports for problem when deleting connections.\n\nIf connection timer expires, its callback can not be\nconcurrently running but if connection is deleted\nthe callback can be running on another CPU even\nafter all references are released. Before now we\ncontinued with the connection freeing, risking the\ncallback to access the deleted connection after it\nis freed. As ip_vs_conn_del() runs under RCU lock\nthere is no risk for accessing a connection freed\nby concurrent timer callback. As Sashiko warns, the\nrisk is present if normal connection expires and\ntries to delete its cp->control chain with\nip_vs_conn_del_put() without holding a RCU read lock.\n\nIt is evident that as the pending timer and the\nrunning timer callback do not hold reference for\nthe connection, there are races which is difficult\nto avoid.\n\nChange the connection refcounting as follows:\n\n* the connection hashing does not take reference anymore\n\n* new connection handoffs its reference to the timer\nif started in __ip_vs_conn_put_timer(), to hold it\nwhile it is pending.\n\n* if user finds connection in hash table it gets reference\nand can handoff this reference to the pending timer if\nthis timer is started in __ip_vs_conn_put_timer(),\notherwise puts its reference if the timer was already\npending which is the common case.\n\n* the pending timer handoffs its reference to the\nrunning timer callback implicitly. By this way, the\ntimer callback in the common case has the last reference.\nIn rare cases, while the timer callback is running and\nbefore it changes refcnt from 1 to 0, other users can get\nreference and to handoff it again to the pending timer\nthey arm. In this case, the expiration is deferred\nfor later time.\n\nAs result, cp->refcnt accounts all current connection\nusers and the pending and running timer.\n\nTwo paths can try to delete the connection: the\nnormal expiration path and ip_vs_conn_del() if it\nsuccessfully steals the connection reference from the\npending timer. refcount_dec_if_one() will tell us if\nwe were the last active user with no packets accessing\nthe connection and no pending/running timers.\n\nChange ip_vs_conn_unlink() to directly unhash the\nconnection because when we are the last user the\nconnection's forwarding method can not change.\nUse smp_acquire__after_ctrl_dep() after refcount_dec_if_one()\nand before reading the connection fields.\n\nip_vs_conn_expire() does not need to call timer_delete()\nanymore because the pending timer is already accounted\nin refcnt.\n\nAdd explicit rcu_read_lock() while deleting the cp->control\nchain to protect from concurrent timer callback for ct to\nexpire it before us and to cause use-after-free.\n\nDuring such races, try to keep 0 in cp->timeout as it is\na request for deleting our cp->control chain immediately.\nMake sure we do not send timeout 0 (seconds) in the\nv1 sync message because the backup server will select some\nlarge default value which is not desired for small timeouts.\n\nRemove the smp_mb__before_atomic() call from __ip_vs_conn_put(),\nit is from the atomic_dec() era, now refcount_dec() has\nRELEASE semantics.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -4898,7 +4917,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143471",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -4958,7 +4977,7 @@
     {
       "id": "CVE-2026-143475",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\naccel/rocket: Fix drm_mm UAF on close vs in-flight job\n\nThe drm_mm and its mutex live in rocket_file_priv, which\nrocket_postclose() frees on fd close.  But a BO held by an\nin-flight job is only freed after close, from the drm_sched\nfree_job worker, and its destructor then accesses the already\nfreed drm_mm and mutex.\n\n  BUG: KASAN: slab-use-after-free in __mutex_trylock_common+0x90/0x1e8\n  Workqueue: <NPU>.npu drm_sched_free_job_work [gpu_sched]\n  Call trace:\n    __mutex_lock\n    rocket_gem_bo_free\n    rocket_job_cleanup\n    rocket_job_free\n    drm_sched_free_job_work [gpu_sched]\n\nMove drm_mm and the mutex out of rocket_file_priv into the\nkref-managed rocket_iommu_domain (renamed to rocket_vm).  Their\nlifetime now matches the vm's: as long as a BO or job references\nthe vm, the address-space state stays alive.\n\n[tomeu: Rebased on the BO creation error path fix]\n[tomeu: Fixes points at the commit that added the drm_mm to rocket_file_priv]",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -4970,7 +4989,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143475",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -4994,7 +5013,7 @@
     {
       "id": "CVE-2026-143477",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\next4: fix OOB memmove in ext4_xattr_set_entry\n\nA corrupted filesystem can leave an inode marked as having inline data\nwhile the system.data xattr is missing. ext4_destroy_inline_data_nolock()\nthen asks ext4_xattr_set_entry() to remove an entry even though\next4_xattr_ibody_find() left the search state at the insertion position.\n\nIn the syzkaller reproducer, the old xattr value offset is smaller than\nmin_offs. ext4_xattr_set_entry() then computes val - first_val for\nmemmove(), the length wraps to a huge size_t, and memmove() can run out of\nthe xattr buffer. This results in an out-of-bounds memmove and a kernel\npage fault.\n\nA crafted corrupted ext4 image can trigger this while inline data is being\nconverted out of the inode. Treat the inconsistent inline/xattr state as\nfilesystem corruption before updating the xattr entry.\n\nThe issue was found by syzkaller and reproduced with the generated C\nreproducer. The crash signature is:\n\n  BUG: unable to handle page fault for address: ffff8880074cf000\n  RIP: 0010:memmove+0x28/0x1b0\n  Call Trace:\n   ext4_xattr_set_entry+0xe2f/0x1e90 fs/ext4/xattr.c:1761\n   ext4_xattr_ibody_set+0x3d6/0x5d0 fs/ext4/xattr.c:2268\n   ext4_destroy_inline_data_nolock+0x288/0x5b0 fs/ext4/inline.c:467\n   ext4_convert_inline_data_nolock+0x178/0xe80 fs/ext4/inline.c:1222\n   ext4_convert_inline_data+0x52a/0x610 fs/ext4/inline.c:2083\n   ext4_fallocate+0x1a0/0x3ba0 fs/ext4/extents.c:4752\n\nReject the missing system.data xattr before destroying inline data, and\nvalidate the old value offset before ext4_xattr_set_entry() reaches the\nmemmove().\n\nThe crash was reproduced on unpatched 7.3.0-rc3 and 6.6.122 kernels. With\nthis fix applied to both versions, the same syzkaller C reproducer ran for\n120 seconds without triggering KASAN, Oops, a memmove fault, or panic.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -5006,7 +5025,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143477",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -5048,7 +5067,7 @@
     {
       "id": "CVE-2026-143480",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nKEYS: Fix userspace buffer overflow in keyctl_pkey_e_d_s()\n\nCommit cb481e59ea6c (\"KEYS: fix overflow in keyctl_pkey_params_get_2()\")\nchanged keyctl_pkey_params_get_2() to set params->out_len to the maximum\noutput size of the operation instead of uparams.out_len, so that the\nkernel buffer allocated in keyctl_pkey_e_d_s() is large enough.\n\nBecause uparams.out_len is no longer kept, keyctl_pkey_e_d_s() copies\nret bytes to _out without checking whether the result fits in the\ncaller's buffer. If a smaller out_len was passed, copy_to_user() writes\npast the end of _out instead of failing with -EOVERFLOW.\n\nuparams.out_len cannot simply be required to be at least the maximum\noutput size in keyctl_pkey_params_get_2(), since KEYCTL_PKEY_DECRYPT\nwith enc=pkcs1 can return a plaintext shorter than max_dec_size into a\nmatching smaller buffer.\n\nPass uparams.out_len back to keyctl_pkey_e_d_s() and return -EOVERFLOW\nbefore copy_to_user() if ret exceeds it.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -5060,7 +5079,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143480",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -5102,7 +5121,7 @@
     {
       "id": "CVE-2026-143483",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nALSA: timer: Protect the slave instance flags with the timer lock\n\nsnd_timer_start_slave() and snd_timer_stop_slave() set and clear\nSNDRV_TIMER_IFLG_RUNNING in timeri->flags while holding only\ntimeri_lock.  For a slave that is linked to a master, the interrupt\npath updates the same word under timer->lock:\nsnd_timer_process_callbacks() sets SNDRV_TIMER_IFLG_CALLBACK before it\ncalls the instance callback and clears it afterwards.  Both sides do a\nplain read-modify-write, so when they overlap one of the two updates is\nlost.\n\nIf the set of SNDRV_TIMER_IFLG_CALLBACK is lost,\nsnd_timer_close_locked() does not wait for the callback that is still\nrunning, the owner frees the instance, and the interrupt path clears\nthe flag in the freed object:\n\n  BUG: KASAN: slab-use-after-free in snd_timer_process_callbacks+0x269/0x2b0\n  Read of size 4 at addr ffff888007e5cc10 by task poc/90\n   snd_timer_process_callbacks+0x269/0x2b0\n   snd_timer_interrupt+0x7b8/0x1100\n   snd_utimer_ioctl+0x7c/0xb0\n  Freed by task 91:\n   kfree+0x127/0x3b0\n   __snd_timer_user_ioctl.isra.0+0xe93/0x28f0\n\nIf the clear is lost instead, the flag stays set: the instance gets no\nfurther callbacks, and closing it spins in the drain loop of\nsnd_timer_close_locked() with register_mutex held, which blocks every\nother open and close of an ALSA timer.\n\nTake timer->lock around the whole flag update of a linked slave, as\nsnd_timer_start1() and snd_timer_stop1() do for master instances.  The\ncallers hold timeri_lock, so timeri->timer is stable, and the lock\norder is the one these functions already use.  A slave that is not\nlinked to a master cannot be reached from any timer and needs no\nadditional protection.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -5114,7 +5133,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143483",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -5210,7 +5229,7 @@
     {
       "id": "CVE-2026-143489",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\ni915/vma: use kfree_rcu to make sure vma are freed after a rcu grace period\n\nThere is a race in the vma lookup and the vma freeing that can race\nobject close against object execbuffer vma lookups.\n\nexecbuffer2 and close on two threads can be raced, so the radix tree\nlookup and tryget in eb_lookup_vma can be raced against a freed vma.\n\nThe rcu protection in the eb lookup doesn't help because we don't\nuse rcu around the free path.\n\nThis patch adds rcu protection around the vma destruction path.\n\nWe could also probably use SLAB_TYPESAFE_BY_RCU but there may be\nother submarined vma races in other code that this might not fix,\nso let's just force the rcu on free.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -5222,7 +5241,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143489",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -5282,7 +5301,7 @@
     {
       "id": "CVE-2026-143493",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\ntracing: Take trace_access_lock() in tracing_buffers_ioctl()\n\ntracing_buffers_ioctl() calls ring_buffer_map_get_reader() without\ntrace_access_lock, breaking concurrent readers. Take trace_access_lock()\naround ring_buffer_map_get_reader(), matching the other consuming\nreaders.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -5294,7 +5313,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143493",
-      "cvss": "0.0",
+      "cvss": "7.1",
       "cwe": ""
     },
     {
@@ -5390,7 +5409,7 @@
     {
       "id": "CVE-2026-143499",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\ntracing/user_events: Don't free an event that a dynamic event still references\n\nAn eprobe takes a reference on the call of the event it attaches to,\nand kprobe, uprobe, fprobe and synth events all refuse to go away while\ntrace_event_dyn_busy() says such a reference exists. user_events never\nchecks it, so a user event can be freed under an eprobe:\n\n  echo 'u:test u32 a' >> dynamic_events\n  echo 'e:ep user_events/test a=$a' >> dynamic_events\n  echo '-:user_events/test u32 a' >> dynamic_events\n  echo '-:eprobes/ep' >> dynamic_events\n\nThe last write drops the reference on the freed call.\n\nIf the last fd of a non-persistent event closes while such a reference\nis held, the delayed destroy now fails. Mark the event persistent then,\nso it can still be deleted once the reference is gone instead of being\nleaked.\n\nReturn -EBUSY from destroy_user_event() in that case.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -5402,7 +5421,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143499",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -5516,7 +5535,7 @@
     {
       "id": "CVE-2026-143506",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nsmb: client: do not let the server grow a write subrequest\n\nsmb2_writev_callback() takes the byte count from the SMB2 WRITE\nresponse, masks it with 0xFFFF if it is larger than the request (for\nold OS/2 servers), and then copies it into wdata->subreq.len.  A server\ncan return a count that is still larger than the request after the\nmask, for example 0x8002 for a 5-byte write or 0xFFFF for a 4 KiB\nwrite, and the subrequest then covers data that was never sent.\n\nnetfs uses the subrequest length to decide how far the write collector\nmay advance.  With a grown subrequest the collector moves collected_to\npast the data that was issued: netfs_writeback_unlock_folios() walks\nfolio_queue slots that were never filled, and\nrolling_buffer_delete_spent() frees folio_queue segments that later\nin-flight subrequests still use.  This is a use-after-free that a\nmalicious or broken server triggers from an ordinary write:\n\n  BUG: KASAN: slab-use-after-free in netfs_limit_iter+0xed4/0x1040\n  Read of size 1 at addr ff11000010561511 by task kworker/u8:4/63\n  Workqueue: events_unbound netfs_write_collection_worker\n   netfs_limit_iter+0xed4/0x1040\n   netfs_retry_writes+0x1410/0x1e90\n   netfs_write_collection+0x2647/0x3880\n   netfs_write_collection_worker+0x1cd/0x3e0\n  Allocated by task 141:\n   netfs_folioq_alloc+0x39a/0x470\n   rolling_buffer_init+0x29/0xc0\n   netfs_create_write_req+0x12f/0x840\n  Freed by task 42:\n   rolling_buffer_delete_spent+0xb1/0x220\n   netfs_write_collection+0x1f62/0x3880\n\nNever change the subrequest length from the response.  If the count is\nstill larger than the request after the mask, fail the write with -EIO\nand record it with a new write_overlarge trace point, like the read\npath does with read_overlarge.  A short count still returns -ENOSPC as\nbefore.\n\nThe folio_queue form of the use-after-free exists since\ncommit cd0277ed0c18 (\"netfs: Use new folio_queue data type and\niterator instead of xarray iter\").",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -5528,13 +5547,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143506",
-      "cvss": "0.0",
+      "cvss": "8.8",
       "cwe": ""
     },
     {
       "id": "CVE-2026-143507",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nscsi: target: iscsi: Check for existing sessions only after authentication\n\nIn the operational-negotiation path (CSG=1), iscsi_target_handle_csg_one()\ncalls iscsi_target_check_for_existing_instances() before\niscsi_conn_authenticated(). An initiator can therefore send a first Login\nPDU with CSG=1, TSIH=0 and no CHAP exchange, carrying the InitiatorName and\nISID of an existing session. The target reinstates that session, which\ntears down the legitimate initiator's connection. Only afterwards does it\nreject the login with AUTH_FAILED.\n\niscsi_check_for_session_reinstatement() matches on ISID, InitiatorName and\nSessionType only. The InitiatorName is not secret, and open-iscsi ISIDs are\na fixed OUI followed by a small session counter. A remote peer with no\ncredentials can thus repeatedly disconnect a CHAP-authenticated session and\nkeep its I/O failing.\n\nThe comment above iscsi_target_check_for_existing_instances() already\nstates the intended invariant:\n\n  NOTE: We check for existing sessions or connections AFTER the initiator\n  has been successfully authenticated in order to protect against faked\n  ISID/TSIH combinations.\n\nThe security-negotiation path (CSG=0) honours this, calling the check only\nonce authentication completes. Move the CSG=1 call below the authentication\ncheck so both paths behave the same. When authentication is not required,\niscsi_conn_authenticated() returns true and behaviour is unchanged.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -5546,7 +5565,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143507",
-      "cvss": "0.0",
+      "cvss": "7.5",
       "cwe": ""
     },
     {
@@ -5588,7 +5607,7 @@
     {
       "id": "CVE-2026-143510",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nnvmet: zero the entire Get Log Page transfer buffer\n\nSeveral fixed-size Get Log Page handlers copy only the log structure\nand leave the rest of the host buffer untouched.  The transport buffers\nare not zeroed, so a host requesting more bytes than the structure\nreceives stale kernel memory.\n\nZero the entire transfer length before filling the buffer in the\nSupported Log Pages, Commands Supported and Effects, Supported\nFeatures, Endurance Group, Rotational Media Information and Reservation\nhandlers.  For the Error log, also clamp the ring walk to the requested\nlength and propagate copy failures instead of completing with success.\n\nThe Rotational Media Information handler now accepts a buffer larger\nthan its fixed structure.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -5600,7 +5619,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143510",
-      "cvss": "0.0",
+      "cvss": "7.5",
       "cwe": ""
     },
     {
@@ -5714,7 +5733,7 @@
     {
       "id": "CVE-2026-143517",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nnvme: stop asynchronous event work before ANA teardown\n\nNVMe ANA work has several producers, including ANA AER completion,\nnamespace scanning and failover processing.\n\nAn AER completion can queue ana_work for an ANA notice and can\nseparately queue async_event_work, which sends the AEN uevent and\nsubmits the next asynchronous event request.  These work items access\ncontroller-owned state during asynchronous processing.\n\nThis issue was investigated and the fix was developed with AI\nassistance (ZCode/GLM-4).",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -5726,7 +5745,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143517",
-      "cvss": "0.0",
+      "cvss": "7.5",
       "cwe": ""
     },
     {
@@ -5804,7 +5823,7 @@
     {
       "id": "CVE-2026-143522",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nnet: prevent receive header offset overflow during decapsulation\n\nRepeated decapsulation can leave skb->data far from skb->head while\nthe remaining packet data is still valid. Since the skb header positions\nare 16-bit offsets, a later header update can truncate and make header\naccess use unrelated bytes and eventually crash.\n\nLimit receive headroom to 32 KiB. This is well beyond the headroom of\nnormal packets while allowing the networking stack to pull enough\nheaders in a single pass without overflowing 16-bit header offsets.\n\nTunnel decapsulation re-enters __netif_receive_skb_core(), so its check\nprotects nested IPIP and GRE. FOU and GUE bypass receive core, so check\ntheir IPv4 and IPv6 resubmission paths too. Together, these checks\nprevent 16-bit header-offset truncation in cases of repeated\ndecapsulation.\n\nReport these rejections with the SKB_RX_HEADROOM drop reason.",
-      "severity": "MEDIUM",
+      "severity": "CRITICAL",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -5816,7 +5835,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143522",
-      "cvss": "0.0",
+      "cvss": "9.8",
       "cwe": ""
     },
     {
@@ -5894,7 +5913,7 @@
     {
       "id": "CVE-2026-143527",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nxfs: break layouts before swapping extents\n\nXFS_IOC_SWAPEXT does not break pNFS layouts. A client can keep writing\nto blocks that the swap moved to the temporary file. xfs_fsr frees\nthose blocks when it closes that file. The writes then land in whatever\nreuses them.\n\nLock with xfs_ilock2_io_mmap(), as the exchange-range ioctls do.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -5906,13 +5925,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143527",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
       "id": "CVE-2026-143528",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nxarray: fix index jumping backwards in xas_find()\n\nA bug in the XArray iterator xas_find() causes the iterator's index\n(xas->xa_index) to jump backwards when iterating over a multi-index entry\n(like a THP) that resides in a non-leaf node and is concurrently split.\n\nWhen iterating over a multi-index entry in a non-leaf node, xas_load()\nsets xas->xa_offset to the base offset of the entry, but leaves\nxas->xa_index at the requested index.  When the caller subsequently wants\nto advance to the next entry, xas_find() is called.  xas_find() attempts\nto synchronize xas->xa_offset with xas->xa_index before advancing. \nHowever, the fixup logic was incorrectly restricted to leaf nodes\n(!xas->xa_node->shift).  Because the THP resides in a non-leaf node, the\nfixup is skipped.\n\nAs a result, xas_find() simply increments xas->xa_offset and recalculates\nxas->xa_index based on this new offset.  This causes xas->xa_index to jump\nbackwards.  If the THP was concurrently split, the entry at the new offset\nis a node pointer, so xas_find() descends into it and returns the folio at\nthe backwards index.  The caller (filemap_map_pages()) then calculates the\nPTE pointer based on this backwards index, resulting in an invalid memory\naccess such as an out-of-bounds read or use-after-free on a page-table\npage freed via tlb_remove_table_rcu().\n\nA userspace access that faults in a file-backed mapping can trigger this\npath.  When the index moves backwards, filemap_map_pages() can calculate a\nPTE outside the page locked for fault-around and dereference a freed\npage-table page, resulting in a KASAN-detected use-after-free read.\n\nTo fix this, check if xas->xa_offset matches get_offset(xas->xa_index,\nxas->xa_node).  If it does not and the node is a non-leaf node, set\nxas->xa_offset to get_offset(xas->xa_index, xas->xa_node) before\nadvancing.  Also add test cases in test_xarray to verify xas_find()\nbehavior when iterating over and splitting multi-index entries.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -5924,7 +5943,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143528",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -5984,7 +6003,7 @@
     {
       "id": "CVE-2026-143532",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\ntcp: Fix the SO_REUSEPORT bind cache admitting a conflicting socket\n\nWhen the port is in the FASTREUSEPORT_STRICT state, inet_csk_get_port()\nskips the bind conflict check if sk_reuseport_match() finds the new\nsocket's address covered by the socket cached in tb->fast_*.\n\nThis is only safe if both sockets match on everything\ninet_bind_conflict() reads. The cache misses some of it:\n\n- It does not record sk_bound_dev_if or sk_reuse.\n- It records the family and IPV6_V6ONLY but never compares them with\n  the new socket, so a cached v6only [::] (or 0.0.0.0) socket covers\n  a dual-stack [::] socket.\n\nAs a result, an unprivileged user can bind and listen on a port that\nanother user is listening on, for example a dual-stack [::] socket on\ntop of a 0.0.0.0 listener:\n\n  victim:   bind(0.0.0.0:P), listen()\n  attacker: SO_REUSEPORT + IPV6_V6ONLY, bind([::]:P)   /* fills cache */\n  attacker: SO_REUSEPORT, bind([::]:P), listen()       /* should fail */\n\nOnly take the fast path when the new socket matches the cached one in\nfamily, IPV6_V6ONLY, bound device and SO_REUSEADDR. Identical\nSO_REUSEPORT listeners, the workload this cache was added for, still\nskip the scan (binding 16384 of them: 9.80 ms before, 9.86 ms after,\n5874 ms with the full check every time).",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -5996,7 +6015,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143532",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -6020,7 +6039,7 @@
     {
       "id": "CVE-2026-143534",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nsctp: do not free a new asoc peeled off while sendmsg slept\n\nWhen sctp_sendmsg() creates a new association and sending on it fails\nwith anything but -ESRCH, it frees the association. The send can\nsleep in sctp_wait_for_sndbuf(), which releases the socket lock, and\nmeanwhile another thread can peel the new association off to a new\nsocket. The wait then returns -EPIPE, and sctp_sendmsg() frees an\nassociation that now belongs to the peeled-off socket, without holding\nthat socket's lock.\n\nIf the peeled-off socket frees the association first, e.g. on close(),\nsctp_sendmsg() frees it a second time. Otherwise a syscall running\nconcurrently on the peeled-off socket can use it after sctp_sendmsg()\nfreed it. Both are reachable by an unprivileged user. The double free\non net with KASAN:\n\n  BUG: KASAN: double-free in sctp_tsnmap_free+0x5c/0x80\n   sctp_association_free+0x1eb/0x750\n   sctp_sendmsg+0x15ff/0x2020\n  Freed by task 836:\n   sctp_association_free+0x1eb/0x750\n   sctp_primitive_ABORT+0x85/0xe0\n   sctp_close+0x22a/0x8d0\n\nCommit dfcb9f4f99f1 (\"sctp: deny peeloff operation on asocs with threads\nsleeping on it\") fixed this double free by denying the peeloff.\nCommit cea0cc80a677 (\"sctp: use the right sk after waking up from\nwait_buf sleep\") replaced that check, and commit a0ff660058b8 (\"sctp:\nreturn error if the asoc has been peeled off in sctp_wait_for_sndbuf\")\nreverted it to return -EPIPE, without restoring the check.\n\nFix this by holding a reference on the new association while sending\non it, and by freeing it on error only if this socket still owns it.\nasoc->base.sk only changes in sctp_sock_migrate(), which runs with this\nsocket locked, so the ownership check is stable. The reference keeps\nthe check safe if the new owner frees the association meanwhile.\nUserspace still gets -EPIPE, and the association stays with the socket\nit was peeled off to.\n\nThis was found by Xint Code, an AI code review agent, and reproduced as\nan unprivileged user on net with KASAN (trace above), without modifying\nthe kernel or using error injection. With this patch the sender gets\n-EPIPE and the association keeps working on the peeled-off socket.\nWithout a peeloff, a failed send that created the association (EAGAIN,\nEINTR) still frees it, and a peer ABORT while the sender sleeps still\nfrees it exactly once. The SCTP selftest sctp_vrf.sh passes. The\nreproducer is available on request.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -6032,7 +6051,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143534",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -6128,7 +6147,7 @@
     {
       "id": "CVE-2026-143540",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nscsi: sd_zbc: Cap zone report count by buffer size\n\nsd_zbc_report_zones() limits descriptor parsing to the requested zone\ncount and the device-reported ZONE LIST LENGTH, but not to the number of\ndescriptors that fit in the allocated report buffer. A malicious or\nmalfunctioning device can report an oversized length and cause\nout-of-bounds reads while the descriptors are parsed:\n\n    BUG: KASAN: slab-out-of-bounds in sd_zbc_report_zones (drivers/scsi/sd_zbc.c:256)\n    Read of size 8 at addr ffff88802c8d2610 by task kworker/u8:2/37\n    Call Trace:\n     sd_zbc_report_zones (drivers/scsi/sd_zbc.c:256)\n     blk_revalidate_disk_zones (block/blk-zoned.c:2354)\n     sd_zbc_revalidate_zones (drivers/scsi/sd_zbc.c:566)\n     sd_revalidate_disk (drivers/scsi/sd.c:3898)\n     sd_probe (drivers/scsi/sd.c:4101)\n\nCap the descriptor count with min3() over the remaining requested zones,\nthe device-reported count, and max_in_buf derived from buflen. This\nmatches nvme_ns_report_zones() and preserves iteration over reports that\nrequire multiple commands. Use shared constants for the REPORT ZONES\nheader and zone descriptor sizes.\n\n[mkp: define constants]",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -6140,7 +6159,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143540",
-      "cvss": "0.0",
+      "cvss": "8.2",
       "cwe": ""
     },
     {
@@ -6236,7 +6255,7 @@
     {
       "id": "CVE-2026-143546",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nriscv: mm: reserve the DTB before scanning reserved memory\n\nearly_init_fdt_scan_reserved_mem() allocates memory from memblock while\nit scans /reserved-memory: the reserved_mem array, and the regions that\nare placed dynamically by size. On RISC-V the DTB was only reserved\nafter that scan, so memblock could hand out the memory the DTB occupies\nwhile the DTB was still being parsed.\n\nReserve the DTB before the scan, so that memblock never allocates from\nit.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -6248,7 +6267,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143546",
-      "cvss": "0.0",
+      "cvss": "7.3",
       "cwe": ""
     },
     {
@@ -6326,7 +6345,7 @@
     {
       "id": "CVE-2026-143551",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nRDMA/srpt: widen the indirect RDMA context counters\n\nsrpt_send_ioctx::n_rdma and ::n_rw_ctx are u8, and neither of the values\nstored in them is bounded by 255.\n\nn_rw_ctx counts the INDIRECT descriptors a command carries, and the count\nguard in srpt_get_desc_tbl() admits data_out_desc_cnt plus\ndata_in_desc_cnt, so up to 510. At 256 descriptors n_rw_ctx wraps to\nzero, and srpt_release_cmd() frees the contexts only when it is non-zero,\nso every scatterlist and RDMA context the command allocated leaks.\n\nn_rdma is not a descriptor count at all. It is the sum of the\nrdma_rw_ctx_init() return values, which is the number of work requests\neach context needs, accumulated by ioctx->n_rdma += ret. A handful of\ndescriptors for large transfers can pass 255 on their own, with no\nunusual descriptor count involved. A wrapped n_rdma is then handed to\natomic_sub_return(ioctx->n_rdma, &ch->sq_wr_avail) and tested by\nWARN_ON(ioctx->n_rdma <= 0), so the send queue work request accounting\ndrifts too.\n\nMake both counters int, the type the values they accumulate already have.",
-      "severity": "MEDIUM",
+      "severity": "CRITICAL",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -6338,13 +6357,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143551",
-      "cvss": "0.0",
+      "cvss": "9.4",
       "cwe": ""
     },
     {
       "id": "CVE-2026-143552",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nRDMA/srpt: reject zero-length buffer descriptors\n\nsrpt_alloc_rw_ctxs() takes each buffer descriptor length straight from the\nwire and hands it to target_alloc_sgl(), which has no length check of its\nown.\n\nFor the single descriptor of a DIRECT request, and for the last descriptor\nof an INDIRECT table, chainable is false, so a zero length makes\nsgl_alloc_order() compute nalloc zero. kmalloc_objs() answers that with\nZERO_SIZE_PTR, which is not NULL, so the allocation looks like it\nsucceeded and sg_init_table(sgl, 0) runs. That reaches sg_init_marker(),\nwhich does sg_mark_end(&sgl[nents - 1]) with nents unsigned, so the index\nis 4294967295 rather than minus one and the read modify write of page_link\nlands far outside any allocation.\n\n  Oops: general protection fault, probably for non-canonical address 0xdffffc03fffffffe: 0000 [#1] KASAN PTI\n  KASAN: probably user-memory-access in range [0x0000001ffffffff0-0x0000001ffffffff7]\n  CPU: 0 UID: 0 PID: 43 Comm: kunit_try_catch Tainted: G                 N   7.3.0-12378-g6fba331225f5-dirty #1 PREEMPT(lazy)\n  Tainted: [N]=TEST\n  RIP: 0010:sgl_alloc_order+0xb6/0x370\n  Code: ef 01 4c 89 e2 49 89 c4 31 f6 49 c1 e7 05 48 89 c7 e8 ae e0 cb ff 4d 01 e7 48 b8 00 00 00 00 00 fc ff df 4c 89 fa 48 c1 ea 03 <80> 3c 02 00 0f 85 6b 02 00 00 49 bc 00 00 00 00 00 fc ff df 49 8b\n  RSP: 0000:ffff888002d4fa38 EFLAGS: 00010202\n  RAX: dffffc0000000000 RBX: 0000000000001000 RCX: 0000000000000000\n  RDX: 00000003fffffffe RSI: 0000000000000000 RDI: 0000000000000010\n  RBP: 0000000000000000 R08: ffff888002b158a0 R09: 0000000000000000\n  R10: 0000000000000010 R11: 0000000000000037 R12: 0000000000000010\n  R13: ffff888002d6803c R14: 0000000000000000 R15: 0000001ffffffff0\n  FS:  0000000000000000(0000) GS:0000000000000000(0000) knlGS:0000000000000000\n  CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033\n  CR2: ffff88802f1c8000 CR3: 000000002e458000 CR4: 00000000000006f0\n  Call Trace:\n   <TASK>\n   target_alloc_sgl+0x2b/0x70\n   srpt_alloc_rw_ctxs+0x2ef/0x870\n   srpt_test_parse+0x114/0x580\n   ? __pfx_srpt_test_parse+0x10/0x10\n   ? srpt_test_ctx_init_direct+0x17d/0x280\n   srpt_direct_len0_test+0xa4/0x280\n   ? __pfx_srpt_direct_len0_test+0x10/0x10\n   ? __set_cpus_allowed_ptr+0x181/0x240\n   ? __pfx_read_tsc+0x10/0x10\n   ? ktime_get_ts64+0x192/0x250\n   kunit_try_run_case+0x1ca/0x4b0\n   ? __pfx_kunit_try_run_case+0x10/0x10\n   ? kthread_affine_node+0x24b/0x370\n   ? __pfx_kthread_affine_node+0x10/0x10\n   ? __pfx_kunit_try_run_case+0x10/0x10\n   ? __pfx_kunit_generic_run_threadfn_adapter+0x10/0x10\n   kunit_generic_run_threadfn_adapter+0x7b/0xe0\n   kthread+0x36e/0x500\n   ? __pfx_kthread+0x10/0x10\n   ret_from_fork+0x34d/0x620\n   ? __pfx_ret_from_fork+0x10/0x10\n   ? __switch_to+0x22/0xdd0\n   ? __pfx_kthread+0x10/0x10\n   ret_from_fork_asm+0x19/0x30\n   </TASK>\n\nThe KUnit harness that forces this is not part of this patch.\n\nA zero length descriptor elsewhere in a table is chainable, so one entry\nis allocated and that write does not happen, but the entry count comes\nback zero and the mapping in rdma_rw_ctx_init() then refuses it.\n\nThe target core never hands the same allocator a zero length. Its own call\nin transport_generic_new_cmd() sits behind a cmd->data_length test.\n\nReject a descriptor whose length is zero. The existing unwind label covers\nthe first iteration, where its loop body does not run because nothing has\nbeen allocated yet.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -6356,7 +6375,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143552",
-      "cvss": "0.0",
+      "cvss": "7.5",
       "cwe": ""
     },
     {
@@ -6380,7 +6399,7 @@
     {
       "id": "CVE-2026-143554",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nRDMA/siw: Fix use-after-free in siw_mem_id2obj()\n\nsiw_mem_id2obj() finds a siw_mem with xa_load() under rcu_read_lock()\nand then takes a reference with kref_get_unless_zero(). This is only\nsafe if the object stays allocated until RCU readers are done with it.\nsiw_free_mem() frees it with kfree() as soon as the last reference is\ndropped, so a lookup that races with the final put reads freed memory.\n\nThis happens when an MR is deregistered while an incoming RDMA WRITE\nlooks up its STag:\n\n  BUG: KASAN: slab-use-after-free in siw_mem_id2obj+0xe5/0x310\n  Read of size 4 at addr ff110001042aed88 by task repro-rcu2/90\n  Call Trace:\n   <IRQ>\n   siw_mem_id2obj+0xe5/0x310\n   siw_proc_write+0x282/0x430\n   siw_tcp_rx_data+0x12e/0xbf0\n   __tcp_read_sock+0x12c/0x440\n   siw_qp_llp_data_ready+0x147/0x260\n  Allocated by task 89:\n   siw_mr_add_mem+0xb2/0x2a0\n   siw_reg_user_mr+0x19f/0x380\n   ib_uverbs_reg_mr+0x2a7/0x4c0\n  Freed by task 89:\n   kfree+0x301/0x530\n   siw_dereg_mr+0x31/0x50\n   ib_dereg_mr_user+0xb9/0x200\n\nFree siw_mem with kfree_rcu(). A lookup that loses the race then sees\na zero refcount and fails. The umem or PBL is still released at the\nlast put, since a failed lookup never touches it.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -6392,7 +6411,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143554",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -6416,7 +6435,7 @@
     {
       "id": "CVE-2026-143556",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nmm/mmu_gather: flush pending references early before the folio limit\n\nWhen a task zaps mappings (e.g., MADV_DONTNEED), it can drop the PT lock\nand defer dropping the folio references. In the meantime, page faults\ncan refault pagecache folios, creating more references for the same\nfolios. These deferred references can build up over multiple VMAs.\n\nLet's just request a flush after enqueueing folios whose refcount reached\na certain threshold. Start flushing well before new references are refused,\nregardless of the caller's privileges.\n\nWhen returning \"true\" from __tlb_remove_folio_pages_size(), PTE zapping\nwill flush the TLB before dropping the PT lock, but drop the references\nafterwards. Refaults can still race with that, but flushing early reduces\nthe risk of letting others hit the limit.\n\nThis is a temporary measure until we have something better.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -6428,13 +6447,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143556",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
       "id": "CVE-2026-143557",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nmm/gup: limit pagecache folio refcount when grabbing references\n\nLet's add __folio_ref_count_over_limit() checks in fast and slow GUP\nbefore acquiring additional references or pins.\n\nKeep it simple and use the check for all folio types.\n\nAlso propagate try_grab_folio() errors when grabbing additional\nreferences in __get_user_pages() and in memfd_pin_folios(), so hitting\nthe limit returns -ENOMEM instead of -EFAULT and -EINVAL, respectively.\n\nKeep the existing invalid-refcount warnings.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -6446,13 +6465,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143557",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
       "id": "CVE-2026-143558",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nmm: limit pagecache folio refcount when splicing into pipes\n\nSimilar to mapping pagecache folios into page tables, let's reject\nadditional references when splicing folios into a pipe if the refcount\nis at its limit.\n\nThis will prevent more cases of possible folio refcount overflows with\nlarge pagecache folios.\n\nIntroduce folio_get_checked() for checked reference acquisition when\nthe caller already holds a reference. It warns and fails on a non-positive\nrefcount and rejects additional references at the limit.\n\nAdd __folio_ref_count_over_limit() so folio_get_checked() can reuse the\nrefcount instead of having to read it a second time.\n\nUse folio_get_checked() in splice_folio_into_pipe() and\nfuse_ref_folio(), returning -EFAULT on failure, like we already do for\npipe-buffer duplication. Similarly, make try_get_page() use it instead.\n\nLikely try_get_page() should be renamed (or removed) later, as it doesn't\nmatch the folio_try_get() semantics and is confusing.\n\nIf we hit the limit after splicing some data, return the number of bytes\nalready spliced. Teach the callers to handle errors, and stop\nfilemap_splice_read() if we only spliced part of a folio, so we don't\nskip ahead to the next folio: note that we wouldn't run into this\nscenario before as we always spliced the requested range.\n\nThe check in try_get_page() also covers pipe-buffer duplication by tee()\nand partial pipe-to-pipe splicing.\n\nNote that we deliberately will not fall back to the slow path of copying\nthe folio, particularly as the folio might have an invalid refcount. If\nit is ever really required, we can revisit.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -6464,13 +6483,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143558",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
       "id": "CVE-2026-143559",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nmm: limit pagecache folio refcount when mapping pages\n\nWith large file folios, overflowing the folio mapcount and refcount\nbecame possible more easily. For anon folios it is currently not really\nan issue: each large anon folio can only be mapped once into a process; on\n4k kernels it would be more processes than usually allowed on a system,\nand on 16k or 64k kernels the processes alone would consume hundreds of\nGiB. Something to be sorted out at some point, but it's not as urgent.\n\nBeing able to overflow the refcount is not really big news, but it's about\ntime that we do something about it because some modern technology might\nfind ways to abuse it :)\n\nOne of the enablers for that was commit ddc58f27f9ee (\"mm: drop tail page\nrefcounting\"), however, file thp support was added later.\n\nFile folios can be mapped multiple times into the same process, allowing\nfor processes to hold many references to the same folio.\n\nAs a short-term solution, let's introduce two folio refcount limits:\none for ordinary consumers and one for admins. Leave some headroom\nbefore the refcount goes negative, which we really don't want (having\nthe mapcount go negative is also not expected).\n\nStart reporting SIGBUS and a ratelimited warning if we run into limits.\nWhen restoring mappings from migration entries, instead zap the pte/pmd\nentry. We allow for slightly exceeding the limit to keep things simpler.\n\nDuring fork(), prefer not copying page table entries over failing fork.\nFor fault-around, check in next_uptodate_folio() before trying to lock\nthe folio.\n\nExport folio_ref_count_over_limit_slowpath() using EXPORT_SYMBOL_GPL\nright away so modules can use it through try_get_page(), where we will\nuse it next.\n\nUse has_capability_noaudit(current, CAP_SYS_RESOURCE),\nso filesystem credential overrides do not affect access to the admin\nreserve, and to not generate auditing messages simply because we access\noptional reserves.\n\nDon't grant access to the admin reserve from kernel threads, from\ninterrupt context, where \"current\" is just the interrupted task, or with\nIRQs disabled, as even unaudited capability checks can take locks.\n\nThis is far from ideal, but better than all easy alternatives we can\nbackport comfortably. For now it fixes the big problem: letting\nthe refcount (+mapcount) go negative and cause trouble.\n\nThis is only a temporary fix. Keep the mapping checks explicit and\nseparate from reference acquisition: most are expected to disappear when\nwe rework the underlying refcounting.\n\nCheck order 0 folios as well for consistency: each\nfolio_add_file_rmap*() and folio_dup_file_rmap*() needs a prior check.\n\nAdjust the check in folio_get() to just check for invalid refcounts and\ndrop folio_ref_zero_or_close_to_overflow(): we really don't want\nnegative refcounts or negative mapcounts. Convert to VM_WARN_ON_FOLIO as\nwe touch it.\n\nAlso, just document -EHWPOISON for copy_present_ptes() while at it.\n\nNote: When zapping file migration entries, uffd-wp is preserved using PTE\nmarkers, but uffd-rwp protection is lost because there is no corresponding\nmarker. try_to_unmap() already has the same problem when unmapping file\nfolios, so we'll happily ignore it.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -6482,7 +6501,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143559",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -6506,7 +6525,7 @@
     {
       "id": "CVE-2026-143561",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nmm/userfaultfd: fix PTE table overruns in UFFDIO_MOVE\n\nWith a folded PMD, pmd_addr_end() simply returns the supplied end.\nmove_present_ptes() can therefore walk past the source or destination\nPTE table during UFFDIO_MOVE.\n\npmd_addr_end() is only intended for page table traversal, in patterns\nlike \"next = pmd_addr_end(addr, end);\". With folded PMDs, a higher level\nhas already clamped the range to the PTE table.\n\nFolded PMDs are uncommon, but can occur even on arm64, for example\nwith 64K pages and a 42-bit virtual address space.\n\nExtract the calculation from folio_pte_range() into\npte_table_clamped_end() and use it to clamp both ranges. This preserves\nthe wraparound handling from commit f681d4580d5c (\"mm: fix address\nwraparound when scanning large folio PTEs\").",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -6518,7 +6537,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143561",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -6632,7 +6651,7 @@
     {
       "id": "CVE-2026-143568",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nmm/filemap: stop fault-around when the walk steps back\n\nfilemap_map_pages() can dereference a PTE pointer outside the page table\nit locked.  KASAN has reported this as a use-after-free read [1].  The\nsame path can also write out of bounds.  When the stray entry reads as\nnone, the fault-around loop maps a page there with set_pte_range().\n\nIts fault-around loop walks the page cache and moves vmf->pte by the\nchange in index.  A lower index moves it back.  xas_find() can step back\nto a lower index when a multi-index entry is split during the walk.\n\n[1] fixes xas_find(), but the loop still relies on the walk never stepping\nback.  Stop the fault-around when the walk steps back.  ->fault() maps the\nfaulting page if the loop did not.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -6644,7 +6663,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143568",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -6686,7 +6705,7 @@
     {
       "id": "CVE-2026-143571",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nKVM: PPC: Book3S HV: Take SRCU read lock around kvmppc_h_page_init() call\n\nSince there is no srcu read lock around kvmppc_h_page_init(), a\n\"suspicious rcu_dereference_check() usage\" can be triggered by running\nhost linux with CONFIG_PROVE_RCU=y and the following code in the guest:\n\nplpar_hcall_norets(H_PAGE_INIT, H_ZERO_PAGE, phys_addr, 0);\n\n =============================\n WARNING: suspicious RCU usage\n 7.0.0-dirty #227 Not tainted\n -----------------------------\n./include/linux/kvm_host.h:1074 suspicious rcu_dereference_check() usage!\n\nother info that might help us debug this:\n\nrcu_scheduler_active = 2, debug_locks = 1\n1 lock held by qemu-system-ppc/2093:\n #0: c000000354197ab0 (&vcpu->mutex){+.+.}-{3:3}, at: kvm_vcpu_ioctl+0x10c/0xaf0\n\nstack backtrace:\nCPU: 30 UID: 0 PID: 2093 Comm: qemu-system-ppc Not tainted 7.0.0-dirty #227 PREEMPT(full)\nHardware name: IBM,9080-HEX POWER10 (architected) 0x800200 0xf000006 of:IBM,FW1060.60 (NH1060_158) hv:phyp pSeries\nCall Trace:\n[c00000033e1bf430] [c000000001b3dbd4] dump_stack_lvl+0xc8/0x130 (unreliable)\n[c00000033e1bf470] [c0000000003da964] lockdep_rcu_suspicious+0x1f4/0x290\n[c00000033e1bf520] [c000000000231424] gfn_to_memslot+0x1b4/0x1c0\n[c00000033e1bf560] [c00000000023637c] kvm_clear_guest+0x9c/0x110\n[c00000033e1bf5c0] [c0000000002714a4] kvmppc_h_page_init+0x160/0x1a0\n[c00000033e1bf610] [c00000000026c040] kvmppc_pseries_do_hcall+0x1930/0x1940\n[c00000033e1bf6d0] [c00000000026fb18] kvmppc_vcpu_run_hv+0x268/0x800\n[c00000033e1bf7a0] [c000000000246b30] kvmppc_vcpu_run+0x30/0x50\n[c00000033e1bf7c0] [c000000000241ed4] kvm_arch_vcpu_ioctl_run+0x364/0x530\n[c00000033e1bf860] [c00000000022b870] kvm_vcpu_ioctl+0x1b0/0xaf0\n[c00000033e1bfa50] [c0000000009b4514] sys_ioctl+0x144/0x190\n[c00000033e1bfab0] [c000000000034330] system_call_exception+0x170/0x370\n[c00000033e1bfe50] [c00000000000d05c] system_call_vectored_common+0x15c/0x2ec\n\nFix this by taking a srcu read lock around kvmppc_h_page_init().",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -6698,13 +6717,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143571",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
       "id": "CVE-2026-143572",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nKVM: PPC: Book3S HV: Ensure that calls to idr_alloc are synchronized\n\nCalls to idr_alloc() in __prealloc_nested() are not currently synchronized.\nAccording to the documentation [1], the caller should provide their own\nlocking to prevent concurrent modifications to the idr to prevent bugs.\n\n__prealloc_nested() calls idr_alloc() with GFP_KERNEL which can\nsleep and mmu_lock is a spinlock. So idr_alloc() cannot be moved under\nmmu_lock. In such cases the idr Documentation says:\n    If you need to take a lock while allocating a new ID from the IDR,\n    you may need to pass a restrictive set of GFP flags, which can lead\n    to the IDR being unable to allocate memory.  To work around this,\n    you can call idr_preload() before taking the lock, and then\n    idr_preload_end() after the allocation.\n\nHence preload the idr memory with idr_preload() before taking mmu_lock,\nwhich allows us to use idr_alloc(..., GFP_NOWAIT) under the spinlock.\n\nThis also allows to kill __prealloc_nested() and __add_nested(), as they\nare not needed anymore with idr_preload().\n\n[1]: lib/idr.c",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -6716,7 +6735,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143572",
-      "cvss": "0.0",
+      "cvss": "8.8",
       "cwe": ""
     },
     {
@@ -6758,7 +6777,7 @@
     {
       "id": "CVE-2026-143575",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nipvs: validate cport in received sync records\n\nLocal templates have cport 0 and IP_VS_CONN_F_NO_CPORT clear, so\nip_vs_conn_in_get() cannot match them. A template received over the\nunauthenticated sync protocol with a nonzero cport can reach the\nprotocol state machine. Before template state validation, this\ncould cause out-of-bounds reads, crashes and kernel data leaks.\n\nOrdinary records with cport 0 and IP_VS_CONN_F_NO_CPORT clear, or\nwith a nonzero cport and IP_VS_CONN_F_NO_CPORT set, create connections\nthat incoming lookups cannot match. The latter also keeps the\ncport-zero fallback in ip_vs_conn_in_get() enabled.\n\nReject all three cases. Continue accepting ordinary connections with\ncport 0 and IP_VS_CONN_F_NO_CPORT. The companion commit f96e91748f63\n(\"ipvs: filter some flags received in the backup server\") rejects\ntemplate records carrying IP_VS_CONN_F_NO_CPORT.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -6770,7 +6789,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143575",
-      "cvss": "0.0",
+      "cvss": "7.1",
       "cwe": ""
     },
     {
@@ -6812,7 +6831,7 @@
     {
       "id": "CVE-2026-143578",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nipvs: ftp: skip conntrack templates in ip_vs_ftp_out\n\nA CT target hooked after conntrack attaches its template to a packet\nthat conntrack left without an entry. On an IPVS FTP PASV/EPSV reply,\nip_vs_ftp_out() then mangles with the template and creates an\nexpectation with the template as master. Deleting the CT rule frees\nthe template and leaves the expectation, so a later expectation flush\nreads freed memory:\n\n  BUG: KASAN: slab-use-after-free in nf_ct_unlink_expect_report\n\nReachable with CAP_NET_ADMIN in a user namespace.\n\nSkip templates, as nft_ct and nfnetlink_queue do.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -6824,7 +6843,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143578",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -6848,7 +6867,7 @@
     {
       "id": "CVE-2026-143580",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nnet/tls: serialize context removal in tls_device_down()\n\ntls_device_down() moves each context to tls_device_down_list while\nholding tls_device_lock. It then drops its reference and removes the\ncontext after releasing the lock.\n\ntls_device_queue_ctx_destruction() removes contexts from the same list\nunder tls_device_lock. If it removes an adjacent context while\ntls_device_down() is deleting its node, the two list updates can\ninterleave. One update can then target a context freed by the other path,\ncausing a use-after-free write.\n\nDrop the reference and remove the context in the existing\ntls_device_lock critical section. Keep tls_device_free_ctx() after\nreleasing the lock.\n\nThis issue was found with a static analysis tool.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -6860,7 +6879,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143580",
-      "cvss": "0.0",
+      "cvss": "7.0",
       "cwe": ""
     },
     {
@@ -6920,7 +6939,7 @@
     {
       "id": "CVE-2026-143584",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\niommufd: fix cleanup when adding memfd folio pins fails\n\nfolio_add_pins() can fail after memfd_pin_folios() succeeded pinning a\nfolio. Upcoming folio refcount limit checks will make this easier to\ntrigger.\n\nLet's fix three problems in the error handling:\n\n1. pfn_reader_release_pins() uses the allocated array size instead of the\n   number of folios returned by memfd_pin_folios(). With large folios,\n   cleanup can unpin uninitialized entries. Remember the number of returned\n   folios and use that during cleanup.\n\n2. pin_memfd_pages() returns on failure without releasing the pins acquired\n   by the current call. Release the per-page pins for folios already\n   expanded into the page array, and the single pins for the remaining\n   folios.\n\n3. pfn_reader_next() returns on failure before updating batch_end_index,\n   even if the batch already contains successfully expanded folios. Update\n   it before propagating the error so cleanup releases those pins as well.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -6932,7 +6951,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143584",
-      "cvss": "0.0",
+      "cvss": "7.0",
       "cwe": ""
     },
     {
@@ -7172,7 +7191,7 @@
     {
       "id": "CVE-2026-143598",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\ngpio: virtio: bound the line names block by its configured size\n\nvirtio_gpio_get_names() walks the line names that the device returns in\na block of gpio_names_size bytes, which the driver ends with a NUL, and\nchecks each name only after stepping past it. If the block holds fewer\nthan ngpio names, the walk reaches the end of the block after the last\nname, and the next iteration starts strlen() at the byte after the\nallocation. With a block that holds one name for four lines, KASAN\nreports:\n\n  BUG: KASAN: slab-out-of-bounds in strlen+0x57/0x70\n  Read of size 1 at addr ffff8880026687c0 by task swapper/0/1\n  Call Trace:\n   strlen+0x57/0x70\n   virtio_gpio_probe+0xcb4/0xfc0\n   virtio_dev_probe+0xa7a/0xc50\n  Allocated by task 1:\n   devm_kmalloc+0x6e/0x280\n   virtio_gpio_probe+0xc06/0xfc0\n  The buggy address is located 0 bytes to the right of\n   allocated 64-byte region [ffff888002668780, ffff8880026687c0)\n\nCheck that a name starts inside the block before reading it.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -7184,7 +7203,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143598",
-      "cvss": "0.0",
+      "cvss": "7.7",
       "cwe": ""
     },
     {
@@ -7280,7 +7299,7 @@
     {
       "id": "CVE-2026-143604",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nfuse: fix possible UAF in fuse_direntplus_link()\n\nIn fuse_direntplus_link() a use-after-free occurs on struct fuse_inode when\nlinking a newly allocated in-lookup dentry during FUSE_READDIRPLUS\nprocessing fails inside d_splice_alias().\n\nWhen d_in_lookup(dentry) is true, fuse_iget() returns an inode with an\nincremented reference count and fi->nlookup, which is then passed to\nd_splice_alias(). Inside d_splice_alias_ops(), if the directory inode has\nan existing alias and splicing fails with -ELOOP in d_ancestor() or -ESTALE\nin __d_unalias(), the function drops the alias reference via dput(new) and\nunconditionally consumes the caller's inode reference via iput(inode)\nbefore returning the error pointer.\n\nIf the existing alias is concurrently unhashed and dropped, iput(inode)\ndrops the final inode reference and evicts the inode immediately via\nfuse_evict_inode(), sending a FUSE_FORGET request for fi->nlookup and\nfreeing struct fuse_inode via RCU. Because fuse_direntplus_link()\nsubsequently checks !IS_ERR(inode) outside an RCU read-side critical\nsection, it dereferences the freed inode to acquire fi->lock and decrement\nfi->nlookup, and its caller parse_dirplusfile() then invokes\nfuse_force_forget() on the error return, issuing a duplicate FUSE_FORGET\nrequest to the server.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -7292,7 +7311,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143604",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -7640,7 +7659,7 @@
     {
       "id": "CVE-2026-143624",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nASoC: qcom: q6asm-dai: reject compress rings larger than the DMA buffer\n\nq6asm_dai_compr_open() allocates a fixed 8 MiB DMA buffer, but\nq6asm_dai_compr_set_params() takes the ring size from the fragment size\nand count that userspace passes to SNDRV_COMPRESS_SET_PARAMS without\nchecking it against that buffer. The compress core checks the geometry\nagainst the runtime buffer only for drivers without a copy callback.\nq6asm_compr_copy() places each write() at the stream position modulo the\nring size, so a ring larger than the DMA buffer lets write() copy user\ndata past its end, and after SNDRV_COMPRESS_NEXT_TRACK the copy starts at\nthe next multiple of the fragment size.\n\nReject a ring larger than the DMA buffer.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -7652,7 +7671,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143624",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -7784,7 +7803,7 @@
     {
       "id": "CVE-2026-143632",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\ndrm/vmwgfx: validate command body sizes before parsing\n\nvmw_cmd_check verifies that a command's declared size fits in the\nsubmitted buffer, but handlers can access fields beyond the declared\nbody. A truncated body can therefore cause relocations to target the\nnext command. Applying those relocations after validation can change\nan already validated command ID and bypass command restrictions.\n\nLegacy query conversion can also overwrite the next command, while\ntexture-state parsing can access fields beyond a truncated final record.\n\nCheck each handler's minimum body size before accessing command fields.\nUse the common prefix for shared handlers to preserve shorter command\nvariants, and reject texture-state arrays containing incomplete records.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -7796,13 +7815,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143632",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
       "id": "CVE-2026-143633",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\ndrm/vmwgfx: validate backup buffer size in command buffer processing\n\nvmw_cmd_res_switch_backup lets userspace bind an arbitrary MOB to a\nresource without checking that the MOB is large enough for the resource's\nguest_memory_size. The dirty-tracking bitmap is allocated based on the\nMOB size, but later accessed using the (larger) surface size, causing an\nout-of-bounds write in the bitmap that corrupts adjacent slab memory.\n\nAdd a check that backup_offset + res->guest_memory_size does not exceed\nthe buffer size before allowing the backup switch.\n\nDX shaders and stream outputs never set guest_memory_size, and both were\nallocated with kmalloc(), so the check would read uninitialized memory for\nSVGA_3D_CMD_DX_BIND_SHADER and SVGA_3D_CMD_DX_BIND_STREAMOUTPUT and could\nreject valid binds. Allocate both with kzalloc() so their\nguest_memory_size is 0 and the check only bounds the offset.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -7814,7 +7833,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143633",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -7856,7 +7875,7 @@
     {
       "id": "CVE-2026-143636",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\ndrm/vmwgfx: keep cursor mappings and pins with each plane state\n\nCursor plane states duplicate the user object reference without acquiring\nits mapping or pin. Preparing the duplicated state nevertheless unmaps\nthat object, and only pins the new buffer if it is not already pinned.\nCleanup of an older state can therefore remove a mapping or pin still\nneeded by another cursor commit. Repeated cursor updates from KMS clients\ncan then access an unmapped or movable buffer.\n\nGive each prepared state its own mapping, buffer reference and pin, and\nreset the mapping when duplicating a state. Release only the resources\nowned by that state in cleanup_fb(). Map the required image extent for\nevery state so resizing a cursor on the same buffer cannot reuse a\nsmaller cached mapping. Unwind the pin and reservation if preparation\nfails.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -7868,7 +7887,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143636",
-      "cvss": "0.0",
+      "cvss": "7.1",
       "cwe": ""
     },
     {
@@ -7910,7 +7929,7 @@
     {
       "id": "CVE-2026-143639",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\ndrm/vmwgfx: do not hand the embedded sg_table to the PRIME core\n\nvmw_gem_object_get_sg_table() returns vmw_tt->vsgt.sgt when the buffer\nobject has already been DMA mapped.  vmw_ttm_map_dma() sets that field\nto &vmw_tt->sgt, which is a member embedded inside the struct\nvmw_ttm_tt allocation and not a table of its own.\n\nThe core owns whatever .get_sg_table returns.  drm_gem_map_dma_buf()\ntakes the table and drm_gem_unmap_dma_buf() destroys it in full:\n\n\tdma_unmap_sgtable(attach->dev, sgt, dir, DMA_ATTR_SKIP_CPU_SYNC);\n\tsg_free_table(sgt);\n\tkfree(sgt);\n\nBoth are ops of drm_gem_prime_dmabuf_ops, so the core ends up calling\nkfree() on &vmw_tt->sgt, which is not the start of an allocation.  The\npreceding sg_free_table() also destroys a scatterlist that vmwgfx still\nconsiders its own and frees again from vmw_ttm_unmap_dma().\n\ndrm_gem_unmap_dma_buf() runs from dma_buf_detach(), including the\nimporter's error path, so a failed import is enough to reach it:\nexporting a bound buffer with DRM_IOCTL_PRIME_HANDLE_TO_FD and\nimporting it on a second DRM device with DRM_IOCTL_PRIME_FD_TO_HANDLE\nis sufficient.  Both ioctls are DRM_RENDER_ALLOW.\n\nObserved on 6.12.101 with KASAN, as uid 65534:\n\n  BUG: KASAN: invalid-free in drm_gem_unmap_dma_buf+0xb3/0xf0\n  Free of addr ffff888008290450 by task poc_mm04_sgtabl/321\n  CPU: 1 UID: 65534 PID: 321 Comm: poc_mm04_sgtabl Not tainted 6.12.101 #4\n   kasan_report_invalid_free+0x94/0xc0\n   check_slab_allocation+0x116/0x120\n   kfree+0x103/0x360\n   drm_gem_unmap_dma_buf+0xb3/0xf0\n   dma_buf_detach+0x165/0x510\n   drm_gem_prime_import_dev+0x33e/0x430\n  which belongs to the cache kmalloc-192 of size 192\n  The buggy address is located 80 bytes inside of\n   144-byte region [ffff888008290400, ffff888008290490)\n\n80 is offsetof(struct vmw_ttm_tt, sgt) and 144 is sizeof(struct\nvmw_ttm_tt), which identifies the freed pointer as the embedded member.\n\nAlways return a table the core can own, as the other drivers do.\nReusing the cached representation would require copying it into a\nfreshly allocated sg_table, never returning the alias.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -7922,7 +7941,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143639",
-      "cvss": "0.0",
+      "cvss": "7.0",
       "cwe": ""
     },
     {
@@ -8018,7 +8037,7 @@
     {
       "id": "CVE-2026-143645",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\ndrm/amdkfd: wait for the queue quiesce in concurrent SVM evictions\n\nWith XNACK off, svm_range_evict() leaves the GPU page tables in place\nand relies on the process's queues being stopped before the MMU\nnotifier returns.\n\nOnly the first eviction (evicted_ranges == 1) calls\nkgd2kfd_quiesce_mm(). The quiesce preempts every GPU the process has\nopened and takes milliseconds. Any other range invalidated in the\nmeantime sees evicted_ranges > 1 and returns at once. The core mm then\nfrees, migrates or reuses the page while the queues still run, and an\nin-flight SDMA or blit copy accesses it through the old GPU PTE. The\nresult is silent corruption of the copy, or of whatever process now\nowns the page.\n\nHold a new svms->evict_lock across the first evictor's quiesce, so that\nconcurrent evictions return only after the queues have stopped. This is\nthe scheme amdgpu_amdkfd_evict_userptr() uses with\nprocess_info->notifier_lock. evict_lock nests inside prange->lock and\nis taken nowhere else. Under it, the quiesce path takes the dqm lock,\nwhich is already used in MMU notifiers (memalloc_noreclaim).\n\nOne way to reach this: a pageable hipMemcpy() larger than 1 MiB. ROCclr\npins the buffer with hsa_amd_memory_lock(), libhsakmt registers it as\na KFD SVM range, and host memory pressure (reclaim, compaction,\nallocator purge) invalidates the range.\n\n(cherry picked from commit d443bd2512c04a5d34c4473ce9ce2f2a6f7bf8f5)",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -8030,13 +8049,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143645",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
       "id": "CVE-2026-143646",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\ndrm/amdkfd: keep the DMA addresses of a range intact if splitting fails\n\nsvm_range_split_pages() splits the DMA address array of one GPU after\nthe other, and each split replaces the old range's array by a shorter\none. If a later GPU's array can't be allocated, the old range is left\nwith the arrays of the earlier GPUs already shortened, but with its old\nsize. Unmapping it then walks past their end.\n\nOn navi31 with its iGPU, an SVM range accessible by both GPUs, and\nunmapping a page in its middle with allocations failing in turn through\nfailslab:\n\n  BUG: KASAN: slab-out-of-bounds in svm_range_dma_unmap_dev+0x13f/0x170 [amdgpu]\n  Read of size 8 at addr ffff88819ac32800 by task kworker/8:1/171\n   svm_range_dma_unmap_dev+0x13f/0x170 [amdgpu]\n   svm_range_dma_unmap+0x119/0x2c0 [amdgpu]\n   svm_range_free+0x312/0x520 [amdgpu]\n   svm_range_handle_list_op+0x326/0x500 [amdgpu]\n   svm_range_deferred_list_work+0x338/0x790 [amdgpu]\n  Allocated by task 2749:\n   svm_range_copy_array.constprop.0+0x55/0x190 [amdgpu]\n   svm_range_split+0x388/0x17b0 [amdgpu]\n   svm_range_unmap_split+0x254/0x370 [amdgpu]\n   svm_range_cpu_invalidate_pagetables+0xb29/0x11d0 [amdgpu]\n  The buggy address is located 0 bytes to the right of\n   allocated 2048-byte region [ffff88819ac32000, ffff88819ac32800)\n\nSplit the arrays of all GPUs first and only replace the old ones once\nall succeeded. With that the 2759 unmaps of the same sweep give no\nreport.\n\n(cherry picked from commit 3cbd0b498ac18821ec01c08e39050a4d22ea9eeb)",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -8048,13 +8067,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143646",
-      "cvss": "0.0",
+      "cvss": "7.0",
       "cwe": ""
     },
     {
       "id": "CVE-2026-143647",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\ndrm/amdkfd: Don't reuse a VRAM page that is still referenced\n\nIn svm_migrate_copy_to_vram(), skip VRAM pages with a non-zero refcount\nand leave those pages in system memory for this migration.\n\nWhen an svm_bo is reused, a VRAM page can still be held by an in-flight\nCPU fault (do_swap_page -> svm_migrate_to_ram). Migrating to VRAM then\nre-initializes the page via zone_device_page_init(), resetting its\nrefcount. The fault's late put_page() frees the page mid-migration, so\nmigrate_vma_finalize() never restores that PTE. It is left pointing at a\nfreed system page and hmm_range_fault() hits BUG_ON in\npfn_swap_entry_to_page() (swapops.h).\n\n(cherry picked from commit 1f19aa7acacbce35584dd8f75a30880096fda6a4)",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -8066,7 +8085,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143647",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -8108,7 +8127,7 @@
     {
       "id": "CVE-2026-143650",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\ndrm/amdkfd: Acquire buffers in CRIU queue restore (again)\n\nCRIU queue restore doesn't acquire the bo buffers in the same way\nnormal queue creation does. In normal queue creation, the driver\ngets an additional reference on the queue's underlying buffers\nthat lasts until the queue is destroyed; this prevents the\nqueue's buffers from being removed from underneath it.\n\nAcquire them, but don't get the svm bo. SVM isn't yet fully\nrestored by this point in CRIU and so there's no svm range to get.\nThis will be addressed in the next patch.\n\nv2: Don't use checkpoint ctl_stack_size\nv5: Also avoid cwsr in criu failure path\n\n(cherry picked from commit 56ca6fb5b148eb045aef34c4e05f1f56864611d5)",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -8120,13 +8139,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143650",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
       "id": "CVE-2026-143651",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\ndrm/amdgpu: wait for tlb flush before freeing BO\n\nOn gem object close, we previously only attached the fence of its own\nclear_freed() call to the BO's resv. If an unmap of this BO happened\nprior to the close call, clear_freed() would be invoked, leaving\nvm->freed empty, and no meaningful fence to be attached to the resv.\nBecause of that the memory may be freed before the TLB flush is\ncomplete, and give a running userq potential access to a stale\naddress translation.\n\nFix this by attaching the last_tlb_inv fence to the BO's resv.\n\n(cherry picked from commit ab88e18030a1f2c340f64172287af19d1a48d3cc)",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -8138,7 +8157,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143651",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -8180,7 +8199,7 @@
     {
       "id": "CVE-2026-143654",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\ndrm/amdgpu: Fix VCE buffer size check for DPB and input surface\n\nIn create command we get pitch and height for DPB, input surface\npitch and height is in encode command.\nFix the calculation to also consider different luma and chroma pitch.\n\n(cherry picked from commit 24c0be8ac3ef2eaa20f614b540e41382b5e97afc)",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -8192,13 +8211,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143654",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
       "id": "CVE-2026-143655",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\ndrm/amdgpu: fix TLB invalidation fence handling v4\n\nAfter each unmap it might be necessary to invalidate the TLB to flush out\nVM changes to the HW and make it visible to executing work.\n\nWe tracked that as part of the vm->last_update fence, but as pointed out\nby David it can be that this is overwritten by PDE updates when we have a\ncombined unmap/map operation.\n\nIn that case userspace doesn't correctly wait for the TLB invalidation to\nfinish leading to all kind of problems (sq_int, page faults etc...).\n\nv2: fix ref leaking and error handling as pointed out by AI\nv3: fix inverted ! pointed out by Benjamin\nv4: fix || / && pointed out by Benjamin\n\n(cherry picked from commit 892f46c7ae70969dbe0e0b88b5864df6f5582b98)",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -8210,7 +8229,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143655",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -8306,7 +8325,7 @@
     {
       "id": "CVE-2026-143661",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\ndrm/sched: Ensure stopped entity cannot be re-added to the run-queue\n\nWhen entities are torn down in drm_sched_entity_kill() a multi-step\nprocess is undertaken to synchronize with a drm_sched_run_job_work()\nconsuming jobs from the same entity.\n\nFirst the entity is marked as stopped and removed from the run-queue,\nwith both the entity and run-queue lock correctly taken. The process then\nwaits for the entity idle via the completion after which point it assumes\nit is the only accessor to the entity in question.\n\nWhat can happen however in drm_sched_run_job_work() if there are at least\ntwo outstanding runnable jobs on an entity, is that\ndrm_sched_entity_pop_job() can re-add it to the run-queue due the\nunconditial add to the rbtree via drm_sched_rq_update_fifo_locked().\n\nWhat is required is that the teardown starts after the run job has\nselected the entity and that it gets to it's completion waiting stage\nbefore the run job goes to dequeue a job, and for the run job to be able\nto de-queue a job before teardown has consumed too many.\n\nRun job will then see there is another job pending (after the one about\nto be de-queued) and it will re-add the entity to the run-queue. Run job\nwill then signal the completion and entity teardown will proceed\nincorrectly thinking it's removal of the entity was final.\n\nEnd result is a pointer to an entity about to be freed dangling forever in\nthe rbtree.\n\n  drm_sched_run_job_work()\tdrm_sched_entity_kill()\n    drm_sched_select_entity\n\t\t\t\t  stops and removes entity\n\t\t\t\t  wait_for_completion\n    drm_sched_entity_pop_job\n\t-> re-adds to run-queue due more jobs\n    complete_all\n\t\t\t\t  drm_sched_entity_queue_pop\n\t\t\t\t  ... fini entity ...\n    drm_sched_run_job_queue\n    drm_sched_select_entity - UAF\n\nThis race existed ever since the FIFO policy was first added.\n\nLets mirror the guard from drm_sched_rq_add_entity() in\ndrm_sched_rq_pop_entity() and close this gap.\n\nReferences: https://sashiko.dev/#/patchset/20261020154123.33631-1-tvrtko.ursulin@igalia.com?part=7",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -8318,7 +8337,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143661",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -8450,7 +8469,7 @@
     {
       "id": "CVE-2026-143669",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nbpf: Reject kernel threads in bpf_task_work_schedule()\n\nbpf_task_work_schedule_signal() on a kernel thread sets\nTIF_NOTIFY_SIGNAL, but the thread never returns to user space, so\nnothing clears it and signal_pending() stays true. Interruptible sleeps\nin the thread return immediately.\n\nFor kthreadd this means spinning at 100% CPU. io_ring_exit_work() waits\non ctx->ref_comp interruptibly, assuming a kworker gets no signals. If a\nprog running in that kworker schedules task work on current, the wait\nreturns -ERESTARTSYS and the ctx is freed while ctx->refs is still\nswitching to atomic:\n\n  WARNING: lib/percpu-refcount.c:114 at __percpu_ref_exit+0x77/0x110\n  Workqueue: iou_exit io_ring_exit_work\n  ...\n  BUG: KASAN: slab-use-after-free in rcu_cblist_dequeue+0xd3/0x120\n\nThe callback can't run before the thread exits anyway. Reject kernel\nthreads with -EPERM, as bpf_send_signal() does.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -8462,7 +8481,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143669",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -9332,7 +9351,7 @@
     {
       "id": "CVE-2026-143718",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nbpf: Let the bpf_fastcall boundary cover the longest pattern\n\nA subprog can have bpf_fastcall patterns of different length:\n\n  *(u64 *)(r10 - 8) = r2\n  *(u64 *)(r10 - 16) = r1\n  call bpf_get_smp_processor_id\n  r1 = *(u64 *)(r10 - 16)\n  r2 = *(u64 *)(r10 - 8)\n  *(u64 *)(r10 - 16) = r1\n  call bpf_get_smp_processor_id\n  r1 = *(u64 *)(r10 - 16)\n  r0 = *(u64 *)(r10 - 8)\n\nFor each pattern, take the offset just above its highest spill slot: 0 for\nthe first pattern here, -8 for the second. Currently\nmark_fastcall_pattern_for_call() keeps the lowest of these offsets in\nfastcall_stack_off, the bpf_fastcall boundary of the subprog, which is -8\nhere. check_fastcall_stack_contract() looks only at accesses below the\nboundary, so the last load, at -8, does not switch the rewrite off.\nbpf_remove_fastcall_spills_fills() then removes all three pairs of a spill\nand a fill, and the load reads a slot that nothing wrote, while the\nverifier took it for a slot with the type of R2.\n\nKeep the highest of these offsets instead: every slot of every pattern is\nbelow it. Start from S16_MIN, the value that says that nothing is\nrewritten. Stop at 0, as min() did, because a pattern in code that never\nruns may end above the frame pointer.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -9344,7 +9363,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143718",
-      "cvss": "0.0",
+      "cvss": "7.0",
       "cwe": ""
     },
     {
@@ -9440,7 +9459,7 @@
     {
       "id": "CVE-2026-143724",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nASoC: fsl_asrc_m2m: allow only one task at a time per stream\n\nAll tasks of a stream share one pair and one set of DMA channels, and\nget_caps() advertises a single fragment, but the compress core allows\nup to 64 tasks. A second task requests the pair again and overwrites the\nDMA channels. Freeing both tasks then releases the same channels twice\nand leaves a stale asrc->pair[] entry after close.\n\nReturn -EBUSY from task_create() while a task exists, and clear the DMA\nchannel pointers once they are released.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -9452,13 +9471,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143724",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
       "id": "CVE-2026-143725",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nASoC: fsl_easrc: fix context ownership on repeated hw_params\n\nhw_params() can be called again without hw_free() in between.\nfsl_easrc_hw_params() then requests a second context while the stream\nstill owns the first one, which is never released. After close, that\neasrc->pair[] entry points to freed memory and is dereferenced by\nfsl_easrc_runtime_resume() on the next open.\n\nThe EASRC slots depend on the number of channels, so release the owned\ncontext before requesting a new one, and make\nfsl_easrc_release_context() ignore a context it does not own.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -9470,13 +9489,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143725",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
       "id": "CVE-2026-143726",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nASoC: fsl_asrc: fix pair ownership on repeated or failed hw_params\n\nhw_params() can be called again without hw_free() in between, and\nhw_free() is also called after a failed hw_params().\n\nfsl_asrc_request_pair() always takes a new pair, so a second hw_params()\nleaves the stream in two asrc->pair[] entries. Only one is released, and\nafter close the other points to freed memory, which is dereferenced by\nfsl_asrc_isr() and fsl_asrc_m2m_suspend(). After a failed hw_params(),\nfsl_asrc_release_pair() releases a stale index that may belong to\nanother running stream.\n\nKeep the owned pair and only update its channels when it is requested\nagain, and ignore a pair the stream does not own on release.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -9488,13 +9507,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143726",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
       "id": "CVE-2026-143727",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nASoC: fsl_asrc_m2m: fix out-of-bounds write when draining the output FIFO\n\nasrc_read_last_fifo() checks the FIFO fill level, a number of frames,\nagainst a length in bytes, and ignores the frames already drained by\nprevious iterations of its retry loop. With an output length close to\nthe 512 KiB buffer size, which userspace controls through the task input\nsize and formats, the drain writes past the end of the output buffer:\n312 bytes for 10 channels of S24_LE with 8 frames left in the FIFO.\n\nCheck the space needed by all drained frames in bytes.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -9506,7 +9525,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143727",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -9746,7 +9765,7 @@
     {
       "id": "CVE-2026-143741",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nnet/mlx5: DR, Fix out-of-bounds write when sync to HW fails\n\nmlx5dr_icm_free_chunk() moves a freed chunk to the \"hot\" chunks array by\nwriting it to hot_chunks_arr and, once the accumulated hot memory\ncrosses a threshold, triggers a sync to HW that flushes the array.  The\narray is large enough to hold the chunks of a single accumulation cycle,\nand relies on the sync path to flush it.\n\nHowever, if sync to HW fails, hot chunks array is not cleared, and every\nsubsequent mlx5dr_icm_free_chunk will write past the end of\nhot_chunks_arr, resulting in an out-of-bounds write and kernel heap\ncorruption.\n\nA failed sync to HW also means it is no longer safe to recycle ICM: a\nchunk's memory may only be returned to the buddy allocator (and thus be\nreused) after a sync has confirmed that HW no longer references it.\n\nThe issue was discovered by a fuzzer that repeatedly triggered sync\nfailure, at which point the out-of-bounds write was reported by KASAN:\n\n   KASAN log excerpt: BUG:\n     slab-out-of-bounds in mlx5dr_icm_free_chunk+0x4cd at call 2\n     (hot_chunks_num=3 > cap=2).\n\nFix this by putting the pool into an error state on the first failed\nsync to HW, reporting the failure once. The sync is not retried, and\nwhile the pool is in this state:\n\n- mlx5dr_icm_free_chunk() doesn't queue freed chunks; the segment is\n  left reserved and is reclaimed when the pool is destroyed.\n\n- mlx5dr_icm_alloc_chunk() doesn't serve new chunks.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -9758,7 +9777,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143741",
-      "cvss": "0.0",
+      "cvss": "7.0",
       "cwe": ""
     },
     {
@@ -9800,7 +9819,7 @@
     {
       "id": "CVE-2026-143744",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nnet/mlx5e: Release FIB event work flows before dropping RTNL\n\nThe FIB event work, neigh update work and the neigh stats work all use\nflow->tmp_list to hold the encap flows they work on, while RTNL is what\nkeeps them from using it at the same time.\n\nmlx5e_tc_fib_event_work() drops RTNL before it is done with its list.\nA neigh work can then take the same flows while the FIB work is still\nwalking them, and the two overwrite each other's list.\n\nRelease the flow list before dropping RTNL.\n\nThe issue was hit once in our regression testing (OVS connection\ntracking with the VXLAN endpoint on a VF, KASAN build):\n  BUG: KASAN: stack-out-of-bounds in mlx5e_flow_put+0x23/0x80 [mlx5_core]\n  Write of size 4 at addr ffff8881226d7b20 by task kworker/u40:1/20171\n  Workqueue: mlx5e mlx5e_tc_fib_event_work [mlx5_core]\n  Call Trace:\n   mlx5e_flow_put+0x23/0x80 [mlx5_core]\n   mlx5e_put_flow_list+0x82/0xe0 [mlx5_core]\n   mlx5e_tc_fib_event_work+0x704/0x1fb0 [mlx5_core]\n   process_one_work+0x8df/0x1660\n\nThe race was also reproduced with an msleep() inserted between\nrtnl_unlock() and mlx5e_put_flow_list() to widen the window, a VXLAN\nencap rule whose endpoint IP is on a VF, and route churn on the endpoint\naddress.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -9812,7 +9831,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143744",
-      "cvss": "0.0",
+      "cvss": "7.8",
       "cwe": ""
     },
     {
@@ -9980,7 +9999,7 @@
     {
       "id": "CVE-2026-143754",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nnet: bcm4908_enet: order the TX ring index accesses\n\nSince the TX interrupt was added, poll_tx() runs in its own NAPI and\ndoes not take the TX queue lock, so it and start_xmit() share the TX\nring with only the two indexes between them. Nothing orders the\naccesses around those indexes:\n\n- poll_tx() reads write_idx, then the descriptor and the slot. On arm64\n  the later loads may be satisfied first, so poll_tx() may see the new\n  write_idx together with the previous lap's descriptor, which has no\n  OWN, and the previous lap's slot. It would then unmap and free a\n  frame the DMA has not sent yet, or free the old skb a second time.\n- poll_tx() publishes read_idx once it is done with the slots it\n  freed, but that store is not ordered after its loads from those\n  slots, so start_xmit() may refill a slot before poll_tx() has read\n  it.\n\nPublish each index with smp_store_release() and read the other side's\nindex with smp_load_acquire() before touching the slots. start_xmit()\nnow publishes write_idx right after the descriptor, before the MMIO\nwrite that kicks the DMA rather than after it, which narrows the window\nin which the DMA can complete a frame that poll_tx() cannot see yet.\n\nSashiko's review of the previous version of this series pointed this\nout; I have not seen it on the hardware.",
-      "severity": "MEDIUM",
+      "severity": "CRITICAL",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -9992,13 +10011,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143754",
-      "cvss": "0.0",
+      "cvss": "9.8",
       "cwe": ""
     },
     {
       "id": "CVE-2026-143755",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nnet: bcm4908_enet: publish the buffer address before OWN\n\nbcm4908_enet_dma_alloc_rx_buf() hands a descriptor to the DMA by\nwriting its control word, with DMA_CTL_STATUS_OWN, first and the new\nbuffer address second. If the DMA read the descriptor between the two\nstores, it would write the next frame into the old buffer, which\npoll_rx() is turning into an skb. start_xmit() writes the address\nfirst, but nothing orders the two stores, and the descriptors live in\ncoherent memory, where arm64 may make them visible in either order.\n\nWrite the address first on both paths and order it before the control\nword with dma_wmb(). In poll_rx(), read what the DMA wrote only after\nseeing OWN clear (dma_rmb()), as Documentation/memory-barriers.txt\ndescribes for descriptors shared with a device.\n\nFound by reading the code; I have no test that shows the DMA reading a\ndescriptor while it is being refilled.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -10010,7 +10029,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143755",
-      "cvss": "0.0",
+      "cvss": "8.1",
       "cwe": ""
     },
     {
@@ -10034,7 +10053,7 @@
     {
       "id": "CVE-2026-143757",
       "desc": "In the Linux kernel, the following vulnerability has been resolved:\n\nnet: bcm4908_enet: fix the TX ring wrap\n\nstart_xmit() wraps write_idx at length - 1 and sets WRAP on the\ndescriptor at length - 2, while poll_tx() wraps read_idx at length,\nand the free descriptor count is taken from length. With read_idx at 0\nand write_idx at length - 2 the count comes out as 2, the frame is\nqueued and write_idx wraps to 0 == read_idx: a full ring looks empty.\nThe following frames overwrite slots whose skbs were never unmapped\nor freed, their bytes stay in BQL, and the queue stops for good with\nnothing left to wake it.\n\nOn a TP-Link Archer AX6000 this stopped everything the CPU sent to the\nswitch under sustained TX load (about 1.3 Gbit/s through the switch's\nCPU port): tx_packets froze, nothing was logged, and BQL showed about\n185 KB in flight against a limit of about 10 KB.\n\nThe same mismatch also lets poll_tx() step onto slot length - 1, which\nstart_xmit() never fills: once per lap it completes that slot,\nunmapping address 0 with length 0 and counting a packet that was never\nsent. That one is from reading the code.\n\nUse every descriptor, with WRAP on the last one, wrap both indexes at\nlength and keep one descriptor free, so that read_idx == write_idx can\nonly mean an empty ring. Stop and wake the queue with the\nnetdev_queues.h helpers: start_xmit() stops it when the ring is full,\nalso when it finds the ring full on entry, and poll_tx() wakes it once\nthere is room again.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-07",
       "pakistan": false,
@@ -10046,7 +10065,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143757",
-      "cvss": "0.0",
+      "cvss": "7.5",
       "cwe": ""
     },
     {

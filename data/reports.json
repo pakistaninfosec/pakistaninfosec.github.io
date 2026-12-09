@@ -3,20 +3,36 @@
     {
       "date": "2026-12-09",
       "stats": {
-        "new": 613,
+        "new": 117,
         "changed": 0,
         "removed": 0,
-        "total": 777336,
-        "zeroday": 96,
-        "exploited": 46,
+        "total": 777453,
+        "zeroday": 100,
+        "exploited": 50,
         "pakistan": 17
       },
-      "summary": "Today's digest contains 613 vulnerabilities across 5 sources. 96 zero-day exploits detected, 46 actively exploited from CISA KEV, and 17 Pakistan CERT/NCCS advisories.",
+      "summary": "Today's digest contains 117 vulnerabilities across 4 sources. 100 zero-day exploits detected, 50 actively exploited from CISA KEV, and 17 Pakistan CERT/NCCS advisories.",
       "sections": [
         {
           "label": "Zero Day Exploits",
           "color": "red",
           "items": [
+            {
+              "id": "CVE-2026-142748",
+              "desc": "Microsoft .NET Framework contains a code injection vulnerability in the ASP.NET dynamic compilation pipeline that allows an unauthenticated attacker to execute arbitrary code via a specially crafted HTTP request path processed by an affected application."
+            },
+            {
+              "id": "CVE-2026-145717",
+              "desc": "F5 BIG-IP Access Policy Manager (APM) contains an improper neutralization of directives in dynamically evaluated code vulnerability when APM is provisioned and a Virtual Desktop Infrastructure (VDI) profile is configured. An unauthenticated remote attacker can send crafted requests that cause the Traffic Management Microkernel (TMM) to execute attacker-supplied code."
+            },
+            {
+              "id": "CVE-2026-144435",
+              "desc": "F5 AI Guardrails and F5 AI Red Team contains a server-side request forgery vulnerability. When configured with the non-default CAI_MODERATOR_ALLOW_WORKFLOW_PRIVATE_URL setting enabled, an authenticated attacker with high-level administrative access may cause the affected system to send HTTP requests to services on the local network."
+            },
+            {
+              "id": "CVE-2026-131530",
+              "desc": "Cisco AsyncOS Software for Cisco Secure Email Gateway contains an improper neutralization of directives in dynamically evaluated code vulnerability in the Anti-Spam engine's email-header parsing logic. An unauthenticated remote attacker can send a crafted email containing arbitrary code in certain SMTP headers, which may result in root-level command execution on the underlying operating system."
+            },
             {
               "id": "CVE-2026-145693",
               "desc": "Microsoft Exchange Server contains an improper neutralization of input during web page generation vulnerability in Outlook on the web. An unauthenticated attacker can send a specially crafted email that, when viewed by a user in OWA, can execute attacker-controlled script in the user's session, allowing the attacker to read or send mail as that user."
@@ -40,22 +56,6 @@
             {
               "id": "CVE-2026-125160",
               "desc": "TYPO3 CMS contains a generation of error message containing sensitive information vulnerability that could allow an unauthenticated remote attacker to disclose upload storage paths and determine the public URL of attacker-uploaded files, potentially enabling cross-site scripting under affected configurations."
-            },
-            {
-              "id": "CVE-2026-61500",
-              "desc": "Rejetto HTTP File Server (HFS) contains a use of cryptographically weak pseudo-random number generator vulnerability that allows an unauthenticated remote attacker to recover the session-cookie signing key from predictable values in login responses, forge an administrator session cookie, and execute arbitrary code via the server_code configuration feature."
-            },
-            {
-              "id": "CVE-2026-120705",
-              "desc": "OsGeo GeoServer contains an XML injection vulnerability that allows an unauthenticated remote attacker to cause the server to read local text files accessible to the GeoServer process or fetch attacker-specified HTTP or HTTPS URLs via a crafted ID parameter in the WFS 2.0 GetFeatureById stored query. This vulnerability can be chained with CVE-2026-129244, CVE-2026-129243, CVE-2026-129245, and CVE-2026-129242 to achieve unauthenticated remote code execution on an affected GeoServer instance."
-            },
-            {
-              "id": "CVE-2026-129243",
-              "desc": "GeoServer contains an incorrect authorization vulnerability that allows an unauthenticated remote attacker to bypass service-level role checks and invoke operations protected solely by those checks via a request with a prefixed service parameter. This vulnerability can be chained with CVE-2026-129244, CVE-2026-120705, CVE-2026-129245, and CVE-2026-129242 to achieve unauthenticated remote code execution on an affected GeoServer instance."
-            },
-            {
-              "id": "CVE-2026-136716",
-              "desc": "Drupal Core contains an improper check for unusual or exceptional conditions vulnerability that allows an unauthenticated remote attacker to take over a site via the exposed Drupal installer when the site is in one of the affected unusual or incomplete installation states."
             }
           ]
         },
@@ -64,6 +64,22 @@
           "color": "orange",
           "items": [
             {
+              "id": "CVE-2026-142748",
+              "desc": "Microsoft .NET Framework contains a code injection vulnerability in the ASP.NET dynamic compilation pipeline that allows an unauthenticated attacker to execute arbitrary code via a specially crafted HTTP request path processed by an affected application."
+            },
+            {
+              "id": "CVE-2026-145717",
+              "desc": "F5 BIG-IP Access Policy Manager (APM) contains an improper neutralization of directives in dynamically evaluated code vulnerability when APM is provisioned and a Virtual Desktop Infrastructure (VDI) profile is configured. An unauthenticated remote attacker can send crafted requests that cause the Traffic Management Microkernel (TMM) to execute attacker-supplied code."
+            },
+            {
+              "id": "CVE-2026-144435",
+              "desc": "F5 AI Guardrails and F5 AI Red Team contains a server-side request forgery vulnerability. When configured with the non-default CAI_MODERATOR_ALLOW_WORKFLOW_PRIVATE_URL setting enabled, an authenticated attacker with high-level administrative access may cause the affected system to send HTTP requests to services on the local network."
+            },
+            {
+              "id": "CVE-2026-131530",
+              "desc": "Cisco AsyncOS Software for Cisco Secure Email Gateway contains an improper neutralization of directives in dynamically evaluated code vulnerability in the Anti-Spam engine's email-header parsing logic. An unauthenticated remote attacker can send a crafted email containing arbitrary code in certain SMTP headers, which may result in root-level command execution on the underlying operating system."
+            },
+            {
               "id": "CVE-2026-145693",
               "desc": "Microsoft Exchange Server contains an improper neutralization of input during web page generation vulnerability in Outlook on the web. An unauthenticated attacker can send a specially crafted email that, when viewed by a user in OWA, can execute attacker-controlled script in the user's session, allowing the attacker to read or send mail as that user."
             },
@@ -86,22 +102,6 @@
             {
               "id": "CVE-2026-125160",
               "desc": "TYPO3 CMS contains a generation of error message containing sensitive information vulnerability that could allow an unauthenticated remote attacker to disclose upload storage paths and determine the public URL of attacker-uploaded files, potentially enabling cross-site scripting under affected configurations."
-            },
-            {
-              "id": "CVE-2026-61500",
-              "desc": "Rejetto HTTP File Server (HFS) contains a use of cryptographically weak pseudo-random number generator vulnerability that allows an unauthenticated remote attacker to recover the session-cookie signing key from predictable values in login responses, forge an administrator session cookie, and execute arbitrary code via the server_code configuration feature."
-            },
-            {
-              "id": "CVE-2026-120705",
-              "desc": "OsGeo GeoServer contains an XML injection vulnerability that allows an unauthenticated remote attacker to cause the server to read local text files accessible to the GeoServer process or fetch attacker-specified HTTP or HTTPS URLs via a crafted ID parameter in the WFS 2.0 GetFeatureById stored query. This vulnerability can be chained with CVE-2026-129244, CVE-2026-129243, CVE-2026-129245, and CVE-2026-129242 to achieve unauthenticated remote code execution on an affected GeoServer instance."
-            },
-            {
-              "id": "CVE-2026-129243",
-              "desc": "GeoServer contains an incorrect authorization vulnerability that allows an unauthenticated remote attacker to bypass service-level role checks and invoke operations protected solely by those checks via a request with a prefixed service parameter. This vulnerability can be chained with CVE-2026-129244, CVE-2026-120705, CVE-2026-129245, and CVE-2026-129242 to achieve unauthenticated remote code execution on an affected GeoServer instance."
-            },
-            {
-              "id": "CVE-2026-136716",
-              "desc": "Drupal Core contains an improper check for unusual or exceptional conditions vulnerability that allows an unauthenticated remote attacker to take over a site via the exposed Drupal installer when the site is in one of the affected unusual or incomplete installation states."
             }
           ]
         },
@@ -109,6 +109,10 @@
           "label": "Pakistan Alerts",
           "color": "green",
           "items": [
+            {
+              "id": "PKCERT-7BB6E1AB",
+              "desc": "Pakistan CERT Security Advisory: Advisory: Actively Exploited Microsoft Exchange Server Spoofing Vulnerability (CVE-2026-145693). Pakistani organizations are advised to review this advisory and apply recommended mitigations immediately."
+            },
             {
               "id": "PKCERT-020B78E5",
               "desc": "Pakistan CERT Security Advisory: Advisory: Multiple Vulnerabilities in WhatsApp for Android, iOS, Windows and Mac Desktop. Pakistani organizations are advised to review this advisory and apply recommended mitigations immediately."
@@ -120,10 +124,6 @@
             {
               "id": "PKCERT-A1913EB5",
               "desc": "Pakistan CERT Security Advisory: Advisory: Emerging AI-Enabled Cyber Threats Targeting Financial Institutions and OT/ Critical Infrastructure Overview. Pakistani organizations are advised to review this advisory and apply recommended mitigations immediately."
-            },
-            {
-              "id": "PKCERT-9A84B65C",
-              "desc": "Pakistan CERT Security Advisory: Advisory: Multiple Security Vulnerabilities in Node.js Allow Remote Code Execution, TLS Authentication Bypass and Unauthorized Access. Pakistani organizations are advised to review this advisory and apply recommended mitigations immediately."
             },
             {
               "id": "PKCERT-71DA9F40",

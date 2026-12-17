@@ -1,13 +1,13 @@
 {
-  "generated": "2026-12-17T14:01:17.208511+00:00",
-  "summary": "Today's digest contains 625 vulnerabilities across 5 sources. 119 zero-day exploits detected, 69 actively exploited from CISA KEV, and 6 Pakistan CERT/NCCS advisories.",
+  "generated": "2026-12-17T19:12:33.315912+00:00",
+  "summary": "Today's digest contains 627 vulnerabilities across 5 sources. 121 zero-day exploits detected, 71 actively exploited from CISA KEV, and 6 Pakistan CERT/NCCS advisories.",
   "stats": {
-    "new": 625,
+    "new": 627,
     "changed": 0,
     "removed": 0,
-    "total": 785221,
-    "zeroday": 119,
-    "exploited": 69,
+    "total": 785848,
+    "zeroday": 121,
+    "exploited": 71,
     "pakistan": 6
   },
   "sources": [
@@ -17,7 +17,7 @@
     },
     {
       "name": "CISA KEV",
-      "count": 69
+      "count": 71
     },
     {
       "name": "Exploit-DB",
@@ -145,6 +145,44 @@
       ],
       "url": "https://nccs.pk/NCCSBlog/TWICS.html",
       "cvss": "5.5",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-151754",
+      "desc": "Barracuda Email Security Gateway (ESG) contains an OS command injection vulnerability that allows an unauthenticated remote attacker with access to the web interface to execute arbitrary operating system commands. Successful exploitation may result in root-level access to the appliance.",
+      "severity": "CRITICAL",
+      "source": "CISA KEV",
+      "date": "2026-12-17",
+      "pakistan": false,
+      "zeroday": true,
+      "tags": [
+        "cisa",
+        "kev",
+        "actively-exploited",
+        "zero-day",
+        "Actively Exploited"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-151754",
+      "cvss": "9.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-154269",
+      "desc": "Drupal Core contains a missing authorization vulnerability in the JSON:API component that does not sufficiently enforce access restrictions on certain data and values. An unauthenticated remote attacker could exploit this vulnerability to access and disclose information that should otherwise be restricted.",
+      "severity": "CRITICAL",
+      "source": "CISA KEV",
+      "date": "2026-12-17",
+      "pakistan": false,
+      "zeroday": true,
+      "tags": [
+        "cisa",
+        "kev",
+        "actively-exploited",
+        "zero-day",
+        "Actively Exploited"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-154269",
+      "cvss": "9.0",
       "cwe": ""
     },
     {
@@ -9831,7 +9869,7 @@
     {
       "id": "CVE-2026-145855",
       "desc": "Deserialization of untrusted data in Apache Wicket.\n\norg.apache.wicket.pageStore.DiskPageStore, the persistent store in the default page manager, records the sessions it holds in a file named DiskPageStoreIndex, in the folder it keeps under StoreSettings#getFileStoreFolder(). The index is written when the application is destroyed and read back when the store is created again, on the first request after the application starts. DiskPageStore reads it with a plain java.io.ObjectInputStream and no restriction on the classes it may contain, so any Serializable class on the application's classpath that the file names is instantiated, and its deserialization methods run, before the content is found not to be an index. Page store encryption, enabled with StoreSettings#setEncrypted(true), applies to the pages DiskPageStore holds but not to the index, which is neither encrypted nor authenticated.\n\nAn application is affected only where page store encryption is enabled, which is not the default, and a party it does not trust can write to the page store folder. Without encryption the page store is trusted storage that no such party may write to, and the index adds nothing to what writing the stored pages already allows. With encryption, a modified or substituted page fails to decrypt and is never deserialized, so the index is the one way left for such a party to choose data the application deserializes. The index is replaced whenever the application shuts down cleanly, and a planted file takes effect when the application is next started. What can be achieved then depends on the classes on the application's classpath; with a suitable deserialization gadget chain it can lead to execution of code as the user running the application. On 10.x the default page store crypter, DefaultCrypter, is not authenticated and does not make stored pages tamper-evident in the first place, so there the issue matters to applications that configured an authenticated crypter such as GCMSIVCrypter. Applications whose page manager uses a persistent store other than DiskPageStore are not affected.\n\nThis issue affects Apache Wicket: from 10.0.0 through 10.12.0, and 11.0.0. Older, unsupported releases from 9.13.0 onwards are also affected. Users are recommended to upgrade to version 10.13.0 or 11.1.0, which fix the issue.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-16",
       "pakistan": false,
@@ -9843,7 +9881,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145855",
-      "cvss": "0.0",
+      "cvss": "7.4",
       "cwe": ""
     },
     {

@@ -1,11 +1,11 @@
 {
-  "generated": "2026-12-18T20:22:08.143423+00:00",
+  "generated": "2026-12-18T23:49:33.912569+00:00",
   "summary": "Today's digest contains 635 vulnerabilities across 5 sources. 129 zero-day exploits detected, 79 actively exploited from CISA KEV, and 6 Pakistan CERT/NCCS advisories.",
   "stats": {
     "new": 635,
     "changed": 0,
     "removed": 0,
-    "total": 788992,
+    "total": 789627,
     "zeroday": 129,
     "exploited": 79,
     "pakistan": 6
@@ -3193,7 +3193,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-138353",
-      "cvss": "0.0",
+      "cvss": "6.5",
       "cwe": ""
     },
     {
@@ -3343,7 +3343,7 @@
     {
       "id": "CVE-2026-140183",
       "desc": "Apache Pinot 0.5.0 through 1.6.0 can spend excessive controller worker time processing deeply nested archive paths during segment uploads. This can delay other controller work. Limit segment uploads to trusted ingestion principals and bound concurrent uploads. Apache Pinot 1.6.1, released December 16, 2026, is the first release containing the fix. Users should upgrade to Apache Pinot 1.6.1.",
-      "severity": "MEDIUM",
+      "severity": "CRITICAL",
       "source": "NVD/NIST",
       "date": "2026-12-17",
       "pakistan": false,
@@ -3355,7 +3355,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-140183",
-      "cvss": "0.0",
+      "cvss": "9.1",
       "cwe": ""
     },
     {
@@ -3373,13 +3373,13 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-140184",
-      "cvss": "0.0",
+      "cvss": "4.3",
       "cwe": ""
     },
     {
       "id": "CVE-2026-140191",
       "desc": "Apache Pinot's controller did not adequately restrict the storage locations supplied with segment metadata uploads. An uploader may learn the existence or size of files outside the authorized storage location. Where access control is configured, the caller needs upload permission for the applicable endpoint. The default controller access-control implementation allows uploads.\n\nSingle-segment metadata uploads are affected from 0.11.0, batch metadata uploads from 1.3.0, and realtime reingestion from 1.4.0. Apache Pinot 1.6.0 is affected. Upgrade affected controllers to Apache Pinot 1.6.1, the first release containing the fix. Until all controllers are upgraded, restrict segment-upload access to trusted users and limit the controller's filesystem access to required storage.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-17",
       "pakistan": false,
@@ -3391,7 +3391,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-140191",
-      "cvss": "0.0",
+      "cvss": "8.8",
       "cwe": ""
     },
     {
@@ -4135,7 +4135,7 @@
     {
       "id": "CVE-2026-148700",
       "desc": "Incorrect authorization in the Apache Pinot single-stage query engine can disclose rows excluded by policies on physical tables behind a logical table. This requires an authenticated caller with READ access to the backing tables, a configured logical table, and broker row and column authorization enabled with an applicable row policy. The affected Apache Pinot versions are 1.4.0 through 1.6.0 inclusive.\n\nThe fix merged upstream in Apache Pinot pull request #20422. Apache Pinot 1.6.1 is the first fixed release. It includes backport 03e9851433 and the Helix instance-capability prerequisite from #20058 at e8eed2485d. Affected deployments should upgrade to Apache Pinot 1.6.1. Until they upgrade, restrict access to logical tables whose backing tables enforce row policies.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-17",
       "pakistan": false,
@@ -4147,7 +4147,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-148700",
-      "cvss": "0.0",
+      "cvss": "7.5",
       "cwe": ""
     },
     {
@@ -9625,7 +9625,7 @@
     {
       "id": "CVE-2026-120193",
       "desc": "A remote attacker can make SpamAssassin take much longer than its configured time limits to scan a message, tying up its processes, by sending a message with crafted header fields.\nThis issue affects Apache SpamAssassin: from 3.4.0 before 4.0.3.\nUsers are recommended to upgrade to version 4.0.3, which fixes the issue.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-17",
       "pakistan": false,
@@ -9637,7 +9637,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-120193",
-      "cvss": "0.0",
+      "cvss": "7.5",
       "cwe": ""
     },
     {
@@ -9697,7 +9697,7 @@
     {
       "id": "CVE-2026-120396",
       "desc": "A user who can set their own preferences for spamd can make other users' scans lock shared databases in a way that does not exclude other processes in SpamAssassin.\nThis issue affects Apache SpamAssassin: from 3.0.0 before 4.0.3.\nUsers are recommended to upgrade to version 4.0.3, which fixes the issue.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-17",
       "pakistan": false,
@@ -9709,7 +9709,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-120396",
-      "cvss": "0.0",
+      "cvss": "7.5",
       "cwe": ""
     },
     {
@@ -10021,7 +10021,7 @@
     {
       "id": "CVE-2026-134726",
       "desc": "A remote attacker can make SpamAssassin pass a message unscored, on systems with a version of Perl's Encode module before 2.77 (the version included with Perl 5.22 and older), by sending a message with a crafted MIME header field.\n  This issue affects Apache SpamAssassin: from 4.0.2 before 4.0.3.\n  Users are recommended to upgrade to version 4.0.3, which fixes the issue.",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-17",
       "pakistan": false,
@@ -10033,7 +10033,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-134726",
-      "cvss": "0.0",
+      "cvss": "8.1",
       "cwe": ""
     },
     {
@@ -10147,7 +10147,7 @@
     {
       "id": "CVE-2026-141153",
       "desc": "A remote attacker can bypass DNS blocklist checks and get SPF, DMARC, and welcomelist passes for forged mail in SpamAssassin by sending a message with crafted envelope addresses or with a crafted TLS client certificate.\nThis issue affects Apache SpamAssassin: from 3.0.2 before 4.0.3.\nUsers are recommended to upgrade to version 4.0.3, which fixes the issue",
-      "severity": "MEDIUM",
+      "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-17",
       "pakistan": false,
@@ -10159,7 +10159,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-141153",
-      "cvss": "0.0",
+      "cvss": "7.5",
       "cwe": ""
     },
     {
@@ -10183,7 +10183,7 @@
     {
       "id": "CVE-2026-145774",
       "desc": "A remote attacker can get SPF welcomelist and DMARC passes for forged mail in SpamAssassin by sending a message with a crafted HELO name or crafted envelope addresses.\n  This issue affects Apache SpamAssassin: from 4.0.0 before 4.0.3.\n  Users are recommended to upgrade to version 4.0.3, which fixes the issue.",
-      "severity": "MEDIUM",
+      "severity": "CRITICAL",
       "source": "NVD/NIST",
       "date": "2026-12-17",
       "pakistan": false,
@@ -10195,7 +10195,7 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145774",
-      "cvss": "0.0",
+      "cvss": "9.8",
       "cwe": ""
     },
     {

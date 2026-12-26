@@ -1,11 +1,11 @@
 {
-  "generated": "2026-12-26T19:34:23.891827+00:00",
-  "summary": "Today's digest contains 551 vulnerabilities across 5 sources. 112 zero-day exploits detected, 62 actively exploited from CISA KEV, and 17 Pakistan CERT/NCCS advisories.",
+  "generated": "2026-12-26T23:26:10.390377+00:00",
+  "summary": "Today's digest contains 610 vulnerabilities across 5 sources. 112 zero-day exploits detected, 62 actively exploited from CISA KEV, and 17 Pakistan CERT/NCCS advisories.",
   "stats": {
-    "new": 551,
+    "new": 610,
     "changed": 0,
     "removed": 0,
-    "total": 807718,
+    "total": 808328,
     "zeroday": 112,
     "exploited": 62,
     "pakistan": 17
@@ -13,7 +13,7 @@
   "sources": [
     {
       "name": "NVD/NIST",
-      "count": 422
+      "count": 481
     },
     {
       "name": "CISA KEV",
@@ -9127,6 +9127,1068 @@
         "CVE Vulnerability"
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-158706",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160384",
+      "desc": "Pandora generates document previews by opening uploaded documents with LibreOffice through the unoserver launcher (bin/unoserver_launcher.py). Before this change, the launcher only removed LibreOffice's database drivers (com.sun.star.sdbc.Driver) prior to opening a document. The network-capable content providers (com.sun.star.ucb.WebDAVContentProvider, com.sun.star.ucb.CmisContentProvider, com.sun.star.ucb.GIOContentProvider, which handle http(s), WebDAV, CMIS and GIO resources) remained enabled, and untrusted referer links embedded in documents were not blocked. As a result, a crafted document could cause the server-side LibreOffice instance to initiate outbound network requests when the document is opened for preview. This can be abused for server-side request forgery against internal or attacker-controlled endpoints and for potential data disclosure via embedded external references. The exact impact depends on how documents are submitted and previewed in a given deployment; the patch itself only demonstrates that the network-accessing services were previously reachable. No authentication requirements, exploit maturity, or affected version boundaries beyond the supplied context are established by the patch.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160384",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160385",
+      "desc": "Pandora's 7z archive extractor (pandora/workers/extractor.py, _extract_7z method) did not validate whether archive members were symlinks or junctions before extraction. A maliciously crafted 7z archive containing symlink or junction members could cause the extraction process to follow those links, potentially writing files to arbitrary locations on the filesystem outside the intended extraction directory. This is a link-following/path-traversal issue in the archive handling pipeline. The vulnerability is triggered when a user submits a crafted 7z archive for analysis; the extractor would call archive.extractall() without checking member types, and subsequently list extracted files without filtering out symlinks, potentially propagating link-based writes into downstream processing stages.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160385",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160386",
+      "desc": "Pandora generates document previews by converting Office files to PDF through unoserver, which drives a headless LibreOffice instance. Prior to this change, the deployment installed the full LibreOffice component set (libreoffice-nogui) and left the LibreOffice SDBC (database connectivity) drivers enabled. When Pandora opens an untrusted document for preview, the enabled SDBC drivers expand the functionality available to the document-processing engine, so a crafted document could potentially cause LibreOffice to enumerate or invoke database driver components that are not required for preview generation. The patch treats these drivers as unnecessary attack surface for the preview workflow and removes them. The security impact is a reduction of the component/functionality exposed to attacker-controlled documents; the exact exploitability, authentication requirements, and downstream consequences (for example unauthorized data access or outbound connections) are not established by the patch evidence and remain uncertain.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160386",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160387",
+      "desc": "The Pandora web application's analysis page constructs URLs using a 'seed' value that is interpolated directly into URL path segments without server-side format validation. The seed is expected to originate from Python's secrets.token_urlsafe, producing only base64url characters ([A-Za-z0-9_-]), but the application did not enforce this constraint on the seed value received in request view arguments. Additionally, the client-side JavaScript in analysis.js built URLs (for previews, observables, extracted data, and worker results) by directly concatenating this.seed without percent-encoding. An attacker able to influence the seed value in a crafted URL could inject arbitrary characters such as path separators or other URL-special characters, potentially manipulating URL structure, injecting additional path segments, or reaching unintended server-side routes. The precise security impact (e.g., authorization bypass, path traversal, or reflected content injection) depends on how the seed is consumed downstream, which is not fully evidenced by the patch alone.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160387",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160389",
+      "desc": "The Lookyloo web application's generic API endpoints for querying capture occurrences (body hash, favicon, IP, URL, and hostname lookups) did not enforce limits on the size or cost of queries submitted by unauthenticated (anonymous) users. The 'limit' parameter was not validated or bounded for anonymous requests, allowing an attacker to supply arbitrarily large values. Additionally, anonymous users could trigger expensive searches over all captures (including non-cached ones) rather than being restricted to the cached capture set, and could submit search requests with an unbounded number of include/exclude values. These conditions allowed an unauthenticated remote attacker to cause excessive resource consumption on the server—consuming CPU, memory, and I/O—potentially resulting in a denial of service. The affected components are the web API layer in website/web/genericapi.py and the index retrieval logic in website/web/__init__.py.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160389",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160349",
+      "desc": "MooX::Cmd versions before 1.002 for Perl drop empty command line arguments, so an option given an empty value takes the next argument as its value.\n\nMooX::Cmd is an easy Moo way to build command organized CLI apps.\n\nnew_with_cmd joins @ARGV with spaces and splits the result on white space before the command classes parse their options. An empty string leaves only an extra space, so it disappears and the arguments after it move up one place. With `report --owner '' --dry_run`, the owner option is set to \"--dry_run\" and the dry_run flag is not set.\n\nAn attacker who can supply an empty value to an application that passes it to such a command can change the value of that option and suppress the argument that follows it.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160349",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160350",
+      "desc": "MooX::Cmd versions before 0.009 for Perl allow argument injection via white space in a command line argument.\n\nMooX::Cmd is an easy Moo way to build command organized CLI apps.\n\nnew_with_cmd joins @ARGV with spaces, without quoting, and splits the result on white space before it looks for a subcommand and the command classes parse their options. A single argument that contains white space becomes several. With `report --owner 'bob --admin'`, the owner option is set to \"bob\" and the admin flag is set.\n\nAn attacker who can supply an argument value to an application that runs such a command can add options or select a different subcommand, even when the application passes the arguments as a list without a shell.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160350",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160390",
+      "desc": "APITable before 1.14.0-beta.1 contains a server-side request forgery vulnerability in the automation 'Send web request' action that passes user-supplied URLs to fetch() without host validation. Authenticated users, including self-registered ones, can configure robots targeting internal hosts or cloud metadata endpoints and read full responses from robot run history.",
+      "severity": "HIGH",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160390",
+      "cvss": "7.7",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160391",
+      "desc": "asdf before 0.20.3 contains a path traversal vulnerability in toolversions.FormatForFS() that allows attackers to escape the plugin install directory by supplying traversal sequences in version strings. Attackers can commit a malicious .tool-versions file so a failed asdf install triggers os.RemoveAll() and recursively deletes directories outside the asdf data directory.",
+      "severity": "HIGH",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160391",
+      "cvss": "7.1",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160392",
+      "desc": "Sdcb Chats before 1.17.1.811 contains a default cryptographic key vulnerability that allows unauthenticated attackers to forge signed file links because appsettings.json ships a public placeholder ENCRYPTION_PASSWORD. Attackers can forge valid encrypted file ids for sequential files and request them via the anonymous DownloadPublic endpoint to download every uploaded or generated file.",
+      "severity": "HIGH",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160392",
+      "cvss": "7.5",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160393",
+      "desc": "Sdcb Chats before 1.17.1.811 contains a stored cross-site scripting vulnerability in FileController.cs that allows authenticated basic-role users to serve malicious HTML via client-supplied Content-Type. Attackers can upload an HTML file served inline without nosniff or CSP, stealing localStorage session tokens to call the API as victims including administrators.",
+      "severity": "HIGH",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160393",
+      "cvss": "7.3",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160394",
+      "desc": "smtp4dev before 3.17.0 contains a stored cross-site scripting vulnerability that allows unauthenticated attackers to run script by mailing SVG parts previewed in an unsandboxed iframe. Attackers can embed script in an image/svg+xml part served by GetPartContent() to read and delete captured messages and change server settings via /api.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160394",
+      "cvss": "6.1",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160395",
+      "desc": "Cronicle through 0.9.150 contains an improper link resolution vulnerability in job log handling in lib/engine.js and lib/job.js that allows users running Run as User plugins to escalate privileges via symlinks. Attackers can replace the world-writable JOB_LOG file with a symlink so the root daemon chmods any file to 777 or returns its contents through get_job_log.",
+      "severity": "HIGH",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160395",
+      "cvss": "7.2",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160396",
+      "desc": "Charmbracelet Crush before 1.2.0 contains an argument injection vulnerability in the bash tool auto-approval logic in internal/agent/tools/safe.go that checks git grep flags before shell glob expansion. Attackers controlling a repository can commit a file whose name expands to a -O<command> option, executing commands when the agent runs auto-approved git grep without a permission prompt.",
+      "severity": "HIGH",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160396",
+      "cvss": "7.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160397",
+      "desc": "Expr before 1.18.2 contains an allocation of resources without limits vulnerability in the toJSON, string and flatten builtins that allows attackers to bypass the VM memory budget. Attackers can submit sub-kilobyte expressions that repeatedly nest the same array, forcing exponentially large serialization or flattening that exhausts memory and crashes the embedding Go process.",
+      "severity": "HIGH",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160397",
+      "cvss": "7.5",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160398",
+      "desc": "Gumroad before 2026.12.25.5 contains an open redirect vulnerability in SafeRedirectPathService that validates a percent-decoded, #-truncated host but returns the original undecoded path. Attackers can craft login links with an encoded # or ? in the next parameter to redirect victims to attacker-controlled sites after sign-in.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160398",
+      "cvss": "6.1",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160399",
+      "desc": "KnpLabs php-github-api before 3.17.0 contains a path traversal vulnerability that allows attackers to redirect authenticated requests by supplying unencoded owner, repository, organization or user names. Attackers can inject ../, ? or # sequences into names passed to methods like Repo::transfer() to read, modify or delete other GitHub resources using the application's credential.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160399",
+      "cvss": "6.3",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160400",
+      "desc": "m3u-editor before 0.14.13 contains a cross-site scripting vulnerability in LogoProxyController that skips sanitizeSvg() when the upstream Content-Type includes parameters like charset=utf-8. Attackers can host a crafted SVG with script and send an unauthenticated /logo-proxy link that executes in the application origin with a signed-in user's session.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160400",
+      "cvss": "6.1",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160401",
+      "desc": "m3u-editor before 0.14.13 contains an authorization bypass vulnerability in M3uProxyService::resolveMediaServerUpstreamUrl() that rewrites /webdav-media/<id>/stream/ channel URLs using any WebDAV integration's stored credentials. Authenticated users with use_proxy permission can create custom channels pointing at such paths to read files from other users' WebDAV shares.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160401",
+      "cvss": "6.3",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160402",
+      "desc": "m3u-editor before 0.14.13 contains a server-side request forgery vulnerability in MediaServerProxyController::proxyResolvedUrl() that fetches stored AIOStreams resolved URLs without applying PrivateNetworkGuard. Authenticated users with the use_integrations permission who control an AIOStreams addon or stream host can force fetches of loopback or internal addresses, directly or via redirects, and read responses through the signed /aiostreams-media/ stream URL.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160402",
+      "cvss": "5.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160403",
+      "desc": "m3u-editor before 0.14.11 contains a missing authentication vulnerability in NetworkPlaylistController routes that allows unauthenticated attackers to access network playlists and EPG data by supplying integer ids. Attackers can iterate user and integration ids against the playlist.m3u and epg.xml routes to enumerate every user's networks and obtain their network UUID stream URLs.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160403",
+      "cvss": "5.3",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160404",
+      "desc": "Ne-Lexa php-zip before 4.1.1 contains an interpretation conflict in ZipReader::readCentralDirectory() that keys entries by the Info-ZIP Unicode Path extra field while getName() returns the raw name. Attackers can supply a crafted ZIP archive so ZipFile::extractTo() writes files like shell.php after validation saw readme.txt, bypassing extension checks.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160404",
+      "cvss": "5.3",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160405",
+      "desc": "OpenSpout 3.4.0 before 4.33.1 and 5.0.0 before 5.16.1 contains a memory exhaustion vulnerability in the XLSX reader's RowIterator due to unbounded row spans values. Attackers can supply a crafted XLSX file lacking a dimension element whose spans attribute drives array_fill() to exhaust PHP process memory, causing a fatal error.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160405",
+      "cvss": "5.5",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160406",
+      "desc": "pikepdf 10.10.0 before 10.19.0 contains an uncontrolled resource consumption vulnerability in _transcoded_jpeg() that lets attackers bypass the MAX_IMAGE_PIXELS limit in as_pil_image(). Attackers can supply a crafted PDF declaring small /Width and /Height but embedding a much larger DCTDecode JPEG to exhaust memory in applications extracting images.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160406",
+      "cvss": "5.5",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160407",
+      "desc": "EMCP Tools before 3.23.5 and EMCP Lite before 1.0.20 contain an incorrect authorization vulnerability in the create-post and update-post MCP tools that lets Contributors write protected post meta. Attackers can send meta keys with a leading space that bypass reject_protected_meta() but are saved via sanitize_key(), storing script in Elementor data that runs when editors preview drafts.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160407",
+      "cvss": "5.4",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160408",
+      "desc": "Maloja 3.2.5 before 3.2.13 contains a denial of service vulnerability in check_token() in maloja/apis/audioscrobbler_legacy.py that records replay tokens before validating them. Unauthenticated attackers can send handshake requests with garbage tokens for every timestamp in the 180-second window, blocking legitimate Audioscrobbler 1.2 clients with BADAUTH and growing memory.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160408",
+      "cvss": "5.3",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160409",
+      "desc": "railroad-diagrams 4.0.0 before 4.0.1 contains a cross-site scripting vulnerability in SvgElement.toString() that writes Style text into a CDATA-wrapped style element without escaping ]]> or </. Attackers controlling diagram source passed to parseDsl() or parseKdl() can close the style element and inject script into the generated SVG, executing in viewers' browsers.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160409",
+      "cvss": "6.1",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160410",
+      "desc": "ReportGenerator before 5.6.4 contains a cross-site scripting vulnerability in HtmlRenderer.SummaryClass() and HtmlRenderer.RiskHotspots() that writes class names without HTML encoding. Attackers who supply a coverage file with a crafted class name can inject script that runs when a user opens the generated HtmlSummary report.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160410",
+      "cvss": "6.1",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160411",
+      "desc": "rumenx/php-sitemap before 1.2.0 contains an XML injection vulnerability in src/views/sitemapindex.php that outputs sitemap index loc values without escaping. Attackers who influence a URL passed to Sitemap::addSitemap() can inject elements, including XHTML script elements that run in users' browsers, and forge crawler index entries.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160411",
+      "cvss": "5.4",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160412",
+      "desc": "Kan before 0.9.0 contains an authorization bypass vulnerability that allows workspace members to hijack other memberships by supplying a memberPublicId in an invite magic-link callbackURL. Attackers can request a magic link for a second controlled account naming the owner's admin membership, which acceptInvite() rebinds without validation, gaining admin rights to remove members and delete the workspace.",
+      "severity": "HIGH",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160412",
+      "cvss": "8.3",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160413",
+      "desc": "Spug 4.0.0 through 4.1.2 contains a path traversal vulnerability in handle_data_upload() that allows authenticated users to write files outside TRANSFER_DIR. Attackers holding only the pipeline.pipeline.do permission can supply traversal sequences in the token and id fields of POST /api/pipeline/upload/ to create or overwrite files as root.",
+      "severity": "HIGH",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160413",
+      "cvss": "8.1",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160414",
+      "desc": "OpenSign through 3.3.3 contains an authentication bypass vulnerability that allows unauthenticated attackers to log in as contacts by using the contact's email address as both username and password. Attackers can authenticate through /app/login or the loginuser function to read, download, and modify signer documents and change the password to take over the account.",
+      "severity": "CRITICAL",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160414",
+      "cvss": "9.1",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160415",
+      "desc": "Volumio before 4.264 contains an OS command injection vulnerability that allows unauthenticated attackers to invoke plugin methods through the Socket.IO callMethod event handler. Attackers reaching port 3000 can inject shell commands into methods like setTimezone() or setHostname(), executing them via execSync as the volumio user or as root.",
+      "severity": "CRITICAL",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160415",
+      "cvss": "9.8",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160416",
+      "desc": "Bazarr 1.3.1 before 1.6.3-beta.11 contains a path traversal vulnerability in backup_download() that allows unauthenticated attackers to read files outside the backup folder. Attackers can request /system/backup/download/ with traversal sequences into a sibling directory sharing the backup folder name prefix, bypassing the startswith check to read process-readable files.",
+      "severity": "LOW",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160416",
+      "cvss": "3.7",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160417",
+      "desc": "xmlseclibs before 3.2.1 and 4.0.0 before 5.0.3 contains an improper signature verification vulnerability in XMLSecurityKey::verifySignature() that accepts empty or unset HMAC-SHA1 keys. Unauthenticated attackers can compute a valid HMAC with the publicly known empty key to have forged XML, such as authentication assertions, accepted as signed.",
+      "severity": "HIGH",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160417",
+      "cvss": "7.4",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160418",
+      "desc": "AIOStreams 2.37.0 before 2.38.0 contains an incorrect authorization vulnerability in join() in packages/server/src/party/relay.ts that skips the watch party join lock without verifying resume ticket signatures. Attackers holding a party invite can send a resume message with a forged ticket to enter locked parties, read chat, post messages, and send playback commands.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160418",
+      "cvss": "5.4",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160419",
+      "desc": "AIOStreams 2.34.0 before 2.39.0 contains an improper authentication vulnerability in the DELETE /api/v1/user/sessions route that accepts any non-empty Basic password. Unauthenticated attackers knowing a configuration UUID or alias from its install URL can repeatedly delete all remembered sessions, signing the owner out everywhere.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160419",
+      "cvss": "5.3",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160420",
+      "desc": "SoapyRemote before 0.5.5 contains an integer underflow vulnerability in the SoapyStreamEndpoint constructor that allows unauthenticated remote attackers to corrupt memory by supplying an unchecked remote:mtu value. Attackers can send a setupStream request with a small MTU so buffer size calculations wrap, causing heap-based buffer overflows or out-of-bounds reads that crash SoapySDRServer.",
+      "severity": "HIGH",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160420",
+      "cvss": "7.5",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160421",
+      "desc": "SoapyRemote before 0.5.5 contains a divide by zero vulnerability in the SoapyStreamEndpoint constructor that allows unauthenticated remote attackers to crash the server via empty channel lists. Attackers can send a setupStream request with an empty channel list to SoapySDRServer, causing division by numChans to raise SIGFPE and terminate the server.",
+      "severity": "HIGH",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160421",
+      "cvss": "7.5",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-120363",
+      "desc": "Email::MIME versions from 1.943 before 1.955 for Perl return extra addresses from header_str for an encoded display name that contains \"=?\".\n\nEmail::MIME parses, builds and modifies MIME messages.\n\nFor an address header, header_str decodes the display names and formats the addresses again with Email::Address::XS. Versions of that module before 1.06 do not quote a name that contains \"=?\", so a decoded name such as \"=? <admin@example.com>, x\" becomes part of the address list.\n\nAn attacker who sends a message can add a recipient to a reply or forwarded message that an application addresses with the returned value.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-120363",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-120603",
+      "desc": "Email::MIME versions before 1.955 for Perl collapse whitespace in folded Content-Type and Content-Disposition headers, hiding message parts from filters.\n\nEmail::MIME parses, builds and modifies MIME messages.\n\nWhen a header value continues on a new line, the line break and the whitespace after it are replaced with one space. Only the line break should be removed, so a quoted boundary folded at several spaces is read differently by other mail software.\n\nAn attacker can send a message in which a filter based on Email::MIME does not see an attachment that the recipient's mail software shows.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-120603",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-120604",
+      "desc": "Email::MIME versions before 1.955 for Perl do not return the content of message parts without headers, hiding it from filters.\n\nEmail::MIME parses, builds and modifies MIME messages.\n\nA part that has no headers begins with a blank line. That line is removed before the part is parsed, so its content is taken for a header and the body is empty. as_string still returns the original text of the message.\n\nAn attacker can send a message with text that a filter using walk_parts does not see and that is still passed on to the recipient.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-120604",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-120605",
+      "desc": "Email::MIME versions from 1.943 before 1.955 for Perl report malformed addresses as valid when the display name is encoded.\n\nEmail::MIME parses, builds and modifies MIME messages.\n\nEmail::Address::XS marks an address that it could not parse cleanly as invalid. When Email::MIME decodes the display name or comment of the address and stores the result, the mark is cleared.\n\nAn attacker can encode the display name in a malformed From header, such as one with two addresses, to pass an application's is_valid check.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-120605",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-120606",
+      "desc": "Email::MIME versions before 1.955 for Perl allow CPU exhaustion via long runs of whitespace in header values.\n\nEmail::MIME parses, builds and modifies MIME messages.\n\nValues passed to header_str_set, or to create as header_str, are checked for trailing whitespace with a pattern that is tried again from every position in a run of whitespace, in time quadratic in the length of the run.\n\nAn attacker who controls a header value, such as the subject of a message an application sends or forwards, can keep the process busy for seconds with tens of kilobytes of spaces.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-120606",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-120607",
+      "desc": "Email::MIME versions before 1.955 for Perl return a file name invented for an earlier message part from the filename method.\n\nEmail::MIME parses, builds and modifies MIME messages.\n\nNames invented by filename(1) are cached under the memory address of the part and never removed. A later part allocated at the same address gets the cached name, even if its own headers give a different one.\n\nAn attacker can send messages to a long-running filter so that an attachment is reported with a harmless name instead of its own, for example with the extension .txt instead of .exe.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-120607",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-120608",
+      "desc": "Email::MIME versions before 1.955 for Perl decode RFC 2047 encoded words in Content-Type and Content-Transfer-Encoding headers, allowing hidden content to pass filters.\n\nEmail::MIME parses, builds and modifies MIME messages.\n\nEncoded words are not allowed in these headers. A message is split with the boundary as written, but when a part is modified the message is rebuilt with the decoded boundary, and text that was not a delimiter before can become one. An encoded transfer encoding is also applied to the body, which other mail software does not do.\n\nAn attacker can send a message that contains an additional part after a filter using walk_parts has modified it.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-120608",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-120609",
+      "desc": "Email::MIME versions before 1.955 for Perl accept any whitespace after a multipart boundary, hiding the content of message parts from filters.\n\nEmail::MIME parses, builds and modifies MIME messages.\n\nOnly spaces and tabs may follow the boundary on a delimiter line. Email::MIME also accepts characters such as form feed and vertical tab, and splits a part at a line that other mail software treats as content.\n\nAn attacker can send a message in which a filter based on Email::MIME does not see the content of an attachment that the recipient's mail software shows.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-120609",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-120610",
+      "desc": "Email::MIME versions before 1.955 for Perl allow memory exhaustion via large message parts in nested multipart messages.\n\nEmail::MIME parses, builds and modifies MIME messages.\n\nWhile a multipart message is parsed, several copies of the text of each part are kept at every level of nesting. The memory used grows with the size of the message multiplied by the nesting depth.\n\nAn attacker can make an application that parses a message use more than 50 times the size of the message in memory.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-120610",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-120614",
+      "desc": "Email::MIME::ContentType versions from 1.023 before 1.029 for Perl allow CPU exhaustion via long parameter values when building headers.\n\nEmail::MIME::ContentType parses and builds MIME Content-Type and Content-Disposition headers.\n\nValues are checked for characters that need quoting with a pattern that has nested repetition. For a long value with such a character at the end, the check takes time quadratic in its length.\n\nAn attacker who controls the name of a file that an application attaches to a message can keep the process busy for seconds with a name of tens of kilobytes.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-120614",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-120615",
+      "desc": "Email::MIME versions before 1.955 for Perl do not recognise multipart delimiters after a bare carriage return, hiding message parts from filters.\n\nEmail::MIME parses, builds and modifies MIME messages.\n\nA bare carriage return is accepted as a line ending in headers, but a multipart delimiter is only found after a line feed. Other mail software may split a message at a delimiter that follows a bare carriage return.\n\nAn attacker can send a message in which a filter based on Email::MIME does not see an attachment that the recipient's mail software may show.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-120615",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-120616",
+      "desc": "Email::MIME versions from 1.954 before 1.955 for Perl do not apply the MAX_PARTS limit to the whole message, allowing memory exhaustion via nested multipart messages.\n\nEmail::MIME parses, builds and modifies MIME messages.\n\nThe number of parts is counted separately for each branch of nested parts, so a message with several parts at every level can have far more parts in total than the limit allows. This is an incomplete fix for CVE-2024-4140.\n\nAn attacker can exhaust the memory and CPU time of an application with a message of about 1 MB.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-120616",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-120617",
+      "desc": "Email::MIME::ContentType versions before 1.029 for Perl allow CPU exhaustion via headers with many parameters.\n\nEmail::MIME::ContentType parses and builds MIME Content-Type and Content-Disposition headers. Email::MIME uses it to parse every part of a message.\n\nEach parameter is removed from the front of the header value after it has been parsed, and the rest of the value is copied. The time taken is quadratic in the number of parameters.\n\nAn attacker can keep an application that parses a message busy for seconds with a message of less than 1 MB.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-120617",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-133554",
+      "desc": "Incorrect Authorization vulnerability in Ash.Policy.FilterCheck in ash-project ash allows an attacker who reaches an action without an actor to read, update and destroy records that a forbid_if or authorize_unless policy forbids.\n\nAsh.Policy.FilterCheck.__using__/1 (lib/ash/policy/filter_check.ex) generates a strict_check/3 clause for a nil actor that returns {:ok, false} whenever the check's expression references ^actor. Under authorize_if that result refuses, as intended. Under forbid_if a false check does not forbid, and under authorize_unless it authorizes. A policy such as forbid_if expr(owner_id != ^actor(:id)) followed by authorize_if always() therefore stops every actor that is not the owner except a missing one. An actor that is present with a nil id is decided by a filter and is refused. Every expr(...) check and every custom filter check is affected.\n\nThis issue affects ash: from 2.0.0-rc.3 before 3.43.0.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-133554",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-140865",
+      "desc": "Incorrect Authorization vulnerability in the bulk create, update and destroy actions in ash-project ash allows an actor who receives the records a bulk action wrote to read public?: false attributes that field policies hide from them.\n\nAfter a bulk write, Ash loaded the returned records with the select, or the public attributes, plus the attributes selected by default, and field policies only checked those. A data layer can return other attributes, such as a private attribute with select_by_default?: false: data layers without the :action_select capability return every attribute, and others return an attribute an action names in action_select. On resources with private_fields :hide or :include, such an attribute reached the actor unchecked. Private attributes selected by default were checked. Ash.bulk_create, Ash.bulk_update and Ash.bulk_destroy with return_records?: true and single-record atomic Ash.update are affected.\n\nThis issue affects ash: from 3.4.9 before 3.43.0.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-140865",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-147603",
+      "desc": "Improper Removal of Sensitive Information Before Storage or Transfer vulnerability in Ash.Actions.Read in ash-project ash allows an actor who may read records, but not a field that a field policy protects, to read the values of that field via keyset pagination cursors.\n\nWhen a keyset-paginated read sorts by a protected attribute, Ash.Actions.Read builds each record's keyset with Ash.Page.Keyset.data_with_keyset/3 before it applies field policies. The cursor in __metadata__.keyset holds the real value, while the record shows %Ash.ForbiddenField{}. Sorts set by the action, a preparation or Ash.Query.sort/3 are affected. Sorts from Ash.Query.sort_input/3 are not, because the authorizer rewrites them. Only field policies that are decided per record leak values.\n\nThis issue affects ash: from 2.19.0 before 3.43.0.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-147603",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-147785",
+      "desc": "Incorrect Authorization vulnerability in Ash.Filter in ash-project ash allows an attacker who can pass a filter to Ash.Query.filter_input/2 to read attributes declared with public?: false inside an embedded resource via the at_path option of a filter predicate.\n\nAsh.Filter.parse_input/2 accepts only public attributes, and it checks the attribute that a predicate names. parse_predicates/3 in lib/ash/filter/filter.ex takes the at_path list from the input and wraps that attribute in a get_path call. It does not check that the keys in the path are public attributes of the embedded resource. A predicate such as eq, string_starts_with or greater_than on a private key then decides which records the read returns, which reveals the private value one comparison at a time. A filter that names the private key directly is rejected.\n\nThis issue affects ash: from 2.19.0 before 3.43.0.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-147785",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-154051",
+      "desc": "Incorrect Authorization vulnerability in ash-project ash_json_api lets an API client filter the records of related and relationship routes on data hidden from them, and learn its value from which records come back.\n\nAshJsonApi.Controllers.Helpers.fetch_related/2 applied the request's filter parameter with Ash.Query.filter/2, which treats a filter as trusted code, instead of Ash.Query.filter_input/3. The filter could therefore reference attributes with public?: false, attributes forbidden by field policies (which input filters replace with nil), and relationships to records hidden by read policies. Probes such as contains recover a hidden value one character at a time, for example another user's API token. Before 1.6.0 the index route had the same flaw. The fix applies the filter with Ash.Query.filter_input/3 and the API's field-name transformer, as the index route does.\n\nThis issue affects ash_json_api: from 0.1.2 before 1.9.0.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-154051",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-154312",
+      "desc": "Incorrect Authorization vulnerability in Ash.Type.Struct in ash-project ash allows an actor who runs a generic action, calculation or load that returns resource records to read private fields of those records that field policies hide from them.\n\nWhen records are returned through the :struct type with instance_of, Ash.Type.Struct.load/4 applies field policies to the fields already populated on them. It limited those fields to public ones, so on resources whose field policies cover private fields with private_fields :hide or :include, populated private fields came back to the actor in plaintext, although a normal read hides them.\n\nThis issue affects ash: from 3.27.0 before 3.43.0.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-154312",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-155842",
+      "desc": "Incorrect Authorization vulnerability in Ash.Actions.Update.UpdateMany in ash-project ash allows an actor who may update records to read fields of those records that field policies hide from them.\n\nThe atomic strategies of Ash.update_many/4 and Ash.update_many!/4 (:atomic and the default :atomic_batches) returned the rows the data layer wrote without loading them through Ash. Loading is the step where field policies replace hidden fields with %Ash.ForbiddenField{}, so with return_records?: true every protected field came back in plaintext. Policies that decide which rows may be updated still applied. The :stream strategy, Ash.bulk_update, Ash.bulk_destroy and Ash.bulk_create load their results and are not affected.\n\nThis issue affects ash: from 3.29.0 before 3.43.0.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-155842",
       "cvss": "0.0",
       "cwe": ""
     },

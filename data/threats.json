@@ -1,11 +1,11 @@
 {
-  "generated": "2026-12-26T15:05:45.265852+00:00",
-  "summary": "Today's digest contains 513 vulnerabilities across 5 sources. 112 zero-day exploits detected, 62 actively exploited from CISA KEV, and 17 Pakistan CERT/NCCS advisories.",
+  "generated": "2026-12-26T19:34:23.891827+00:00",
+  "summary": "Today's digest contains 551 vulnerabilities across 5 sources. 112 zero-day exploits detected, 62 actively exploited from CISA KEV, and 17 Pakistan CERT/NCCS advisories.",
   "stats": {
-    "new": 513,
+    "new": 551,
     "changed": 0,
     "removed": 0,
-    "total": 807167,
+    "total": 807718,
     "zeroday": 112,
     "exploited": 62,
     "pakistan": 17
@@ -13,7 +13,7 @@
   "sources": [
     {
       "name": "NVD/NIST",
-      "count": 384
+      "count": 422
     },
     {
       "name": "CISA KEV",
@@ -1698,7 +1698,7 @@
     },
     {
       "id": "CVE-2026-159651",
-      "desc": "anacron 2.3-46 through 2.3-53, including 2.3-50ubuntu1 in Ubuntu 26.10 (Stonking), has a local code-execution backdoor, exploitable by a user able to create /tmp content that matches a specific SHA-256 hash. This backdoored software executes by default, as root, in a current production non-LTS Linux desktop distribution. A mitigating factor is that exploitation generally requires local access, and the content that matches the specific hash may realistically only be known by the backdoor's author. 2.3-53.1 is a fixed version.",
+      "desc": "anacron 2.3-46 through 2.3-53, including 2.3 before 2.3-50ubuntu1.1 in Ubuntu 26.10 (Stonking), has a local code-execution backdoor, exploitable by a user able to create /tmp content that matches a specific SHA-256 hash. This backdoored software executed by default, as root, in a current production non-LTS Linux desktop distribution (on initial release; later patched). A mitigating factor is that exploitation generally requires local access, and the content that matches the specific hash may realistically only be known by the backdoor's author. 2.3-53.1 is a fixed version.",
       "severity": "HIGH",
       "source": "NVD/NIST",
       "date": "2026-12-25",
@@ -8444,6 +8444,690 @@
       ],
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160240",
       "cvss": "7.2",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-118506",
+      "desc": "MIME::Lite versions before 3.039 for Perl allow text in a message part to add MIME parts via a predictable multipart boundary.\n\nMIME::Lite is a low-calorie MIME generator.\n\ngen_boundary builds the boundary from the time in seconds, the process id and a counter, so each message from a process that sends several reveals the boundaries of the next ones. A text/plain part with no Encoding is written unencoded, and nothing checks its content for the boundary.\n\nAn attacker who supplies the text of a part, such as through a contact form, and has seen an earlier message from the application can end that part and add parts of their own, such as an HTML body or an attachment.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-118506",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-118507",
+      "desc": "MIME::Lite versions before 3.039 for Perl allow header injection via line breaks in MIME attributes such as Filename and Type.\n\nMIME::Lite is a low-calorie MIME generator.\n\nThe CR and LF strip in fields is `tr/\\r\\n//` without the d modifier, which counts the characters and removes none. A line break in the Filename, Type, Id or Disposition of a message or part starts a new header line, and a blank line ends the header.\n\nAn attacker who chooses one of these values, such as the name of an uploaded file, can add headers to the message. With sendmail -t, the default on Unix, an injected Bcc header adds a recipient.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-118507",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-118508",
+      "desc": "MIME::Lite versions before 3.039 for Perl allow CPU exhaustion via a Type without a slash matched as a regular expression.\n\nMIME::Lite is a low-calorie MIME generator.\n\nWhen MIME::Types is installed and a message or part has no Encoding, suggest_encoding passes its Type to MIME::Types::by_mediatype, which matches a value without \"/\" as a regular expression against every known type. A 15-byte Type such as `(.*.*.*.*)\\d{9}` backtracks for seconds, and an invalid one such as `x(` fails to compile.\n\nA remote attacker can exhaust CPU, or make new and attach die, in any application that passes an untrusted content type as Type.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-118508",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-118509",
+      "desc": "MIME::Lite versions before 3.039 for Perl send mail to an address hidden in a quoted display name when Mail::Address is not used.\n\nMIME::Lite is a low-calorie MIME generator.\n\nWhen Mail::Address is not installed or $MIME::Lite::PARANOID is set, a built-in parser extracts the envelope addresses for send_by_smtp and send_by_smtp_simple, and the sender for sendmail -f. It takes the first <...> in each address, including one inside a quoted display name. A header such as \"<attacker@example.com>\" <alice@example.org> names alice@example.org, but the message is sent to attacker@example.com.\n\nAn attacker who chooses the display name of an address, such as in a sign-up form, can receive mail meant for that address. Mail clients show only the intended recipient.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-118509",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-156693",
+      "desc": "Joomla Extension - hunyadi.info.hu - Path traversal in gallery folder handling in sigplus extension 1.0.0-1.5.0.309 - The gallery folder of a gallery tag was only checked for absolute paths and was not restricted to the configured base folder. Users who can author content can display images and captions from directories outside the base folder, including directories above the web root via the generated previews. The issue is fixed in version 1.5.0.310.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156693",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160078",
+      "desc": "A vulnerability was found in Lautaro Angelico WebEngine CMS up to 1.2.7. This vulnerability affects the function changeEmailVerificationProcess/generateAccountRecoveryCode/passwordRecoveryVerificationProcess of the file includes/classes/class.account.php of the component User Account Change Handler. The manipulation of the argument key results in improper authentication. The attack can be executed remotely. The exploit has been made public and could be used. The vendor was contacted early about this disclosure but did not respond in any way.",
+      "severity": "HIGH",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160078",
+      "cvss": "7.3",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160301",
+      "desc": "Catalyst::Plugin::CSRFToken versions from 1.001 before 1.100 for Perl expose a stable CSRF token to a BREACH compression oracle.\n\nCatalyst::Plugin::CSRFToken provides CSRF protection for Catalyst applications.\n\ncsrf_token generates one token per session and form ID and returns the same value on every call for that token's lifetime. When a response carrying the token also echoes attacker-controlled input and is compressed, the chosen values and the resulting compressed lengths form a BREACH oracle.\n\nAn attacker able to query it can recover the token and pass the CSRF check.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160301",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-155584",
+      "desc": "Joomla Extension - stackideas.com - Unauthenticated access to administrator controllers through the AJAX endpoint in EasyDiscuss extension 1.0.0-5.0.20 - The AJAX endpoint of the site accepted calls to administrator controllers without authentication, token or permission check. Unauthenticated users can change component settings, including code that is output on public pages, and overwrite the custom CSS file of the template. The issue is fixed in version 5.0.21.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-155584",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-155701",
+      "desc": "Joomla Extension - stackideas.com - Unauthenticated stored XSS in the BBCode parser and attachment names in EasyDiscuss extension 1.0.0-5.0.20 - The BBCode parser accepted look-alike hosts and gist tags that result in external script includes, and attachment file names were output without escaping. Unauthenticated users can inject scripts through the ask form that run in the browser of users viewing the post. The issue is fixed in version 5.0.21.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-155701",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-155702",
+      "desc": "Joomla Extension - stackideas.com - Arbitrary file deletion through the profile avatar in EasyDiscuss extension 1.0.0-5.0.20 - The profile form stored a submitted avatar path, and removing the profile picture deleted the referenced file without restricting the path. Registered users can delete arbitrary files of the site. The issue is fixed in version 5.0.21.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-155702",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-156679",
+      "desc": "Joomla Extension - stackideas.com - Missing authorization for editing replies and approving pending posts in EasyDiscuss extension 1.0.0-5.0.20 - The reply update request had no token or ownership check, and the approval task published a pending post before checking the permission. Unauthenticated users can edit and move replies of other users and approve pending posts. The issue is fixed in version 5.0.21.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156679",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-156680",
+      "desc": "Joomla Extension - stackideas.com - Disclosure of private and password-protected posts in EasyDiscuss extension 1.0.0-5.0.20 - Feeds, the reply edit layout, the comment loading request, structured data and the attachment download did not check the access restrictions of posts. Unauthenticated users can read private, restricted and password-protected posts, replies, comments and their attachments. The issue is fixed in version 5.0.21.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156680",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-156681",
+      "desc": "Joomla Extension - stackideas.com - Disclosure of attachment thumbnails of restricted posts in EasyDiscuss extension 1.0.0-5.0.20 - The thumbnail task of the attachment controller did not check the access restrictions of the post. Unauthenticated users can retrieve thumbnails of attachments of private, restricted, password-protected and unpublished posts. The issue is fixed in version 5.0.21.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156681",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-156682",
+      "desc": "Joomla Extension - stackideas.com - Disclosure of attachments of restricted posts stored on Amazon S3 in EasyDiscuss extension 1.0.0-5.0.20 - The Amazon S3 download task of the attachment controller did not check the access restrictions of the post or the download permission. On sites that use Amazon S3 storage, unauthenticated users can download attachments of private, restricted, password-protected and unpublished posts. The issue is fixed in version 5.0.21.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156682",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-156683",
+      "desc": "Joomla Extension - stackideas.com - Missing ownership check in the profile form in EasyDiscuss extension 1.0.0-5.0.20 - The profile form saved the profile of the user id submitted with the request. Registered users can overwrite the forum profile of other users, including points and signature. The issue is fixed in version 5.0.21.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156683",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-156684",
+      "desc": "Joomla Extension - stackideas.com - Plaintext storage of passwords changed through the profile form in EasyDiscuss extension 1.0.0-5.0.20 - A password changed through the profile form was stored unhashed in the Joomla users table. Anyone with read access to the database or its backups obtains the passwords of the affected users. The issue is fixed in version 5.0.21.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156684",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-156686",
+      "desc": "Joomla Extension - joomsky.com - Resume takeover through the submitted user id in JS Jobs extension 1.0.0-1.5.9 - The resume save task accepted a submitted user id for an existing resume. Registered users can make themselves the owner of the resume of another user and read its personal data. The issue is fixed in version 1.6.0.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156686",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-156688",
+      "desc": "Joomla Extension - joomsky.com - Reflected XSS in the job list in JS Jobs extension 1.4.8-1.5.9 - The cat and cd request parameters were output inside a script block of the job list without escaping. Unauthenticated attackers can run scripts in the browser of a user who opens a crafted link. The issue is fixed in version 1.6.0.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156688",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-156689",
+      "desc": "Joomla Extension - joomsky.com - Data erasure request in the name of another user in JS Jobs extension 1.0.0-1.5.9 - An existing data erasure request could be re-submitted with the user id of another user. Registered users can file an erasure request in the name of another user, which an administrator may then execute. The issue is fixed in version 1.6.0.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156689",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-156690",
+      "desc": "Joomla Extension - joomsky.com - User enumeration through the user detail check in JS Jobs extension 1.5.9-1.5.9 - The user detail check task tells unauthenticated users whether a user name or e-mail address exists. The issue is fixed in version 1.6.0.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156690",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-156692",
+      "desc": "Joomla Extension - stackideas.com - Unauthenticated SQL injection in comment loading in EasyDiscuss extension 1.0.0-5.0.20 - The list of excluded comment ids of the comment loading request was inserted into the database query without sanitization. Unauthenticated users can execute arbitrary SQL statements. The issue is fixed in version 5.0.21.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156692",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-156694",
+      "desc": "Joomla Extension - vcmb.fr - PHP code injection through element values in the QuickMode form editor in BreezingForms NG extension 1.0.0-6.1.4 - The save task of the QuickMode form editor stored PHP code in element values, choice lists and their translations without checking the Manage Code permission, and the code is executed when the form is displayed. Backend users who can edit forms but do not have the Manage Code permission can execute PHP code on the server. The issue is fixed in version 6.1.5.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156694",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-156695",
+      "desc": "Joomla Extension - vcmb.fr - Unprotected storage of files uploaded through the HTML5 uploader in BreezingForms NG extension 1.0.0-6.1.4 - Files submitted through a file element with the HTML5 uploader were stored in the upload folder without the access protection that the classic upload writes. Unauthenticated users who know or guess the file name can download files submitted by other visitors. The issue is fixed in version 6.1.5.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156695",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-156696",
+      "desc": "Joomla Extension - vcmb.fr - Arbitrary file disclosure through the mailback attachment of the QuickMode form editor in BreezingForms NG extension 1.0.0-6.1.4 - The mailback file property of an element was stored without checking the Manage Code permission, and the referenced file was attached to the mailback e-mail without restricting its path. Backend users who can edit forms but do not have the Manage Code permission can have arbitrary files readable by the web server sent to an e-mail address of their choice. The issue is fixed in version 6.1.5.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156696",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-156699",
+      "desc": "Joomla Extension - boldt-webservice.de - Unauthenticated modification and deletion of subscriber records in BwPostman extension 2.0.0-4.3.5 - The save and unsubscribe tasks of the frontend edit controller took the subscriber id from the request without checking that the record belongs to the requesting user. Unauthenticated users can change or delete arbitrary subscriber records. The issue is fixed in version 4.4.0.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156699",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160079",
+      "desc": "A vulnerability was determined in langgenius dify 1.20.0/1.21.0. This issue affects the function resolve_binding_path of the file dify-agent/src/dify_agent/server/binding_files.py of the component Execution Bindings. This manipulation of the argument path causes path traversal. The attack is possible to be carried out remotely. The exploit has been publicly disclosed and may be utilized. The vendor was contacted early about this disclosure but did not respond in any way.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160079",
+      "cvss": "5.3",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-156685",
+      "desc": "Joomla Extension - joomsky.com - Missing ownership check when saving resume sections in JS Jobs extension 1.0.0-1.5.9 - The resume save task stored and removed sections of the resume id submitted with the request without an ownership check for unauthenticated users. Unauthenticated users can change and delete resume data of other users. The issue is fixed in version 1.6.0.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156685",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-156687",
+      "desc": "Joomla Extension - joomsky.com - SQL injection in saved job searches in JS Jobs extension 1.0.0-1.5.9 - The duration, latitude, longitude and radius values of a saved job search were inserted into the job list query without sanitization. Registered users can execute arbitrary SQL statements. The issue is fixed in version 1.6.0.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156687",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-156691",
+      "desc": "Joomla Extension - joomsky.com - Unauthenticated SQL injection in custom job field filters on PHP below 8.1 in JS Jobs extension 1.0.0-1.5.9 - Values of checkbox and multi-select custom job fields were inserted into the job list query with HTML escaping only, which does not escape single quotes on PHP versions below 8.1. On such sites with a published field of that type, unauthenticated users can execute arbitrary SQL statements. The issue is fixed in version 1.6.0.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156691",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-156700",
+      "desc": "Joomla Extension - hikashop.com - Customer account takeover through the PayPal Checkout express flow in HikaShop extension 1.0.0-6.8.5 - After an express payment, the PayPal Checkout payment plugin looked up the shop customer by the e-mail address of the PayPal account and preferred a registered customer over a guest record, storing that customer in the session of the visitor. With an express button enabled, unauthenticated users who pay with a PayPal account carrying the e-mail address of a registered customer are treated as that customer for the rest of the session and can access the orders and saved addresses of that customer. The issue is fixed in version 6.8.6.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156700",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-156701",
+      "desc": "Joomla Extension - hikashop.com - Guest orders attached to registered customers in the PayPal Express payment plugin in HikaShop extension 1.0.0-6.8.5 - After payment, the PayPal Express payment plugin attached an order placed by a visitor without account to the shop customer that has the e-mail address of the PayPal account, including registered customers. Unauthenticated users can place orders into the account of a registered customer. The issue is fixed in version 6.8.6.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156701",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-157922",
+      "desc": "Joomla Extension - hikashop.com - Privilege escalation to Super User through mass actions in HikaShop extension 1.0.0-6.8.5 - Mass actions did not check the permissions of the user running them or the selected user group, and the group value was used in a database query without being cast to a number. Backend users who can run mass actions can add arbitrary users, including themselves, to a Super User group or replace the groups of a Super User. The issue is fixed in version 6.8.6.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-157922",
+      "cvss": "0.0",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160329",
+      "desc": "Django-CRM through 3.1.1 contains a server-side template injection vulnerability in signature_preview() that renders user-written signature text as a Django template with request context. Authenticated managers can save signatures with template tags traversing request.user relations to read group members' password hashes and plaintext SMTP/IMAP passwords, including superusers.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160329",
+      "cvss": "6.5",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160330",
+      "desc": "Halo before 2.27.2 contains a path traversal vulnerability in spec.template handling that allows post authors to render uploaded attachments as Thymeleaf templates. Attackers can set spec.template to a relative path pointing at an uploaded HTML attachment, evaluating server-side expressions that expose environment and system properties to visitors.",
+      "severity": "HIGH",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160330",
+      "cvss": "7.1",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160331",
+      "desc": "Shelf.nu before 2.5.1 contains an authorization bypass vulnerability in the createAsset and updateAsset services that allows workspace owners or administrators to link tags from other organizations. Attackers can submit a foreign tag id through the asset create or edit forms to read that tag's name and color on the asset page.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160331",
+      "cvss": "4.2",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160332",
+      "desc": "Dozzle before 11.6.0 fails to validate the Host header, allowing remote attackers to reach the container exec websocket through DNS rebinding in no-authentication mode. A victim visiting a malicious page lets attackers read /api/events/stream and, with --enable-shell, run commands in containers via /api/hosts/{host}/containers/{id}/exec.",
+      "severity": "HIGH",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160332",
+      "cvss": "7.5",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-160333",
+      "desc": "Dozzle before 11.6.0 contains a cross-site request forgery vulnerability that allows remote attackers to create webhook dispatchers and notification rules by sending text/plain no-cors POSTs. Attackers can plant persistent rules exfiltrating all container logs and metadata to their server, and stop or remove containers when actions are enabled.",
+      "severity": "HIGH",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-160333",
+      "cvss": "8.3",
+      "cwe": ""
+    },
+    {
+      "id": "CVE-2026-158706",
+      "desc": "Joomla Extension - extensionsforjoomla.com - Unauthenticated creation and overwriting of text files in E4J - Monetico Checkout extension 1.0-1.0 - The notification script of the payment plugin can be called directly without authentication and used the reference request value in the path of the transaction file without filtering. Unauthenticated users can create or overwrite arbitrary .txt files that the web server may write. No fixed version is available.",
+      "severity": "MEDIUM",
+      "source": "NVD/NIST",
+      "date": "2026-12-26",
+      "pakistan": false,
+      "zeroday": false,
+      "tags": [
+        "nvd",
+        "cve",
+        "vulnerability",
+        "CVE Vulnerability"
+      ],
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-158706",
+      "cvss": "0.0",
       "cwe": ""
     },
     {

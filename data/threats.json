@@ -1,11 +1,11 @@
 {
-  "generated": "2026-12-29T02:49:21.034830+00:00",
+  "generated": "2026-12-29T10:32:58.402124+00:00",
   "summary": "Today's digest contains 629 vulnerabilities across 5 sources. 112 zero-day exploits detected, 62 actively exploited from CISA KEV, and 17 Pakistan CERT/NCCS advisories.",
   "stats": {
     "new": 629,
     "changed": 0,
     "removed": 0,
-    "total": 812747,
+    "total": 813376,
     "zeroday": 112,
     "exploited": 62,
     "pakistan": 17
@@ -5478,7 +5478,7 @@
     },
     {
       "id": "CVE-2026-158930",
-      "desc": "Joomla Extension - vcmb.fr - Missing authorization in the XLSX export in ContentBuilder NG extension 6.1.3-6.1.22.5 - The export controller of the site had no permission check and did not honour the export setting of the view. Unauthenticated users can download all records of a published view as XLSX file, for ContentBuilder storages and BreezingForms data. No stable fixed version is available yet, the fix is contained in the pre-releases of version 6.1.23.",
+      "desc": "Joomla Extension - vcmb.fr - Missing authorization in the XLSX export in ContentBuilder NG extension 6.1.3-6.1.22.5 - The export controller of the site had no permission check and did not honour the export setting of the view. Unauthenticated users can download all records of a published view as XLSX file, for ContentBuilder storages and BreezingForms data. The issue is fixed in version 6.1.23.",
       "severity": "MEDIUM",
       "source": "NVD/NIST",
       "date": "2026-12-28",
@@ -5496,7 +5496,7 @@
     },
     {
       "id": "CVE-2026-158931",
-      "desc": "Joomla Extension - vcmb.fr - Missing authorization for direct storage access in ContentBuilder NG extension 6.1.8-6.1.22.5 - Frontend requests with a storage id resolved or created a published view for that storage without a signed preview, and the resulting list ignored the ownership and publication filters. Unauthenticated users can read all records of a storage. No stable fixed version is available yet, the fix is contained in the pre-releases of version 6.1.23.",
+      "desc": "Joomla Extension - vcmb.fr - Missing authorization for direct storage access in ContentBuilder NG extension 6.1.8-6.1.22.5 - Frontend requests with a storage id resolved or created a published view for that storage without a signed preview, and the resulting list ignored the ownership and publication filters. For a storage without a view, the created view is readable by guests, so unauthenticated users can read all records of the storage. For a storage with a view, users with list permission on that view can read records of other users and unpublished records. The issue is fixed in version 6.1.23.",
       "severity": "MEDIUM",
       "source": "NVD/NIST",
       "date": "2026-12-28",
@@ -5514,7 +5514,7 @@
     },
     {
       "id": "CVE-2026-158963",
-      "desc": "Joomla Extension - vcmb.fr - Access restrictions bypass through request-controlled preview state in ContentBuilder NG extension 6.1.3-6.1.22.5 - The administrator preview state was read from a request parameter in embedded lists, the statistics plugin and tasks that do not pass the display controllers, and helper controllers could render views without their permission checks. Unauthenticated users can read records of other users and unpublished records. No stable fixed version is available yet, the fix is contained in the pre-releases of version 6.1.23.",
+      "desc": "Joomla Extension - vcmb.fr - Access restrictions bypass through request-controlled preview state in ContentBuilder NG extension 6.1.3-6.1.22.5 - The administrator preview state was read from a request parameter in embedded lists, the statistics plugin and tasks that do not pass the display controllers. Unauthenticated users can read records of other users and unpublished records. The issue is fixed in version 6.1.23.",
       "severity": "MEDIUM",
       "source": "NVD/NIST",
       "date": "2026-12-28",
@@ -5532,7 +5532,7 @@
     },
     {
       "id": "CVE-2026-158964",
-      "desc": "Joomla Extension - vcmb.fr - Disclosure of field values of other users in API filter lists in ContentBuilder NG extension 6.1.8-6.1.22.5 - The API returned the distinct field values of all records for filter lists, even when the view is restricted to own records. Users with API permission on a view can read field values of records of other users. No stable fixed version is available yet, the fix is contained in the pre-releases of version 6.1.23.",
+      "desc": "Joomla Extension - vcmb.fr - Disclosure of field values of other users in API filter lists in ContentBuilder NG extension 6.1.8-6.1.22.5 - The API returned the distinct field values of all records for filter lists, even when the view is restricted to own records or to published records. Users with API permission on a view can read field values of records of other users and of unpublished records. The issue is fixed in version 6.1.23.",
       "severity": "MEDIUM",
       "source": "NVD/NIST",
       "date": "2026-12-28",
@@ -8088,7 +8088,7 @@
     },
     {
       "id": "CVE-2026-160957",
-      "desc": "SOGo 2.0.0 before 5.12.13 contains an LDAP injection vulnerability in SoObjects/SOGo/LDAPSource.m because the SafeLDAPCriteria macro leaves filter metacharacters (, ) and * unescaped. Attackers can inject filter syntax into LDAP directory searches, including unauthenticated via password recovery when SOGoPasswordRecoveryEnabled is set, to obtain attribute information about chosen directory entries.",
+      "desc": "SOGo 2.0.0 before 5.12.13 contains an LDAP injection vulnerability in SoObjects/SOGo/LDAPSource.m because the SafeLDAPCriteria macro leaves filter metacharacters (, ) and * unescaped. Attackers can inject filter syntax into LDAP directory searches, including unauthenticated via password recovery regardless of the SOGoPasswordRecoveryEnabled setting, to obtain attribute information about chosen directory entries.",
       "severity": "MEDIUM",
       "source": "NVD/NIST",
       "date": "2026-12-28",
@@ -11147,8 +11147,8 @@
       "cwe": ""
     },
     {
-      "id": "EDB-56468AF1",
-      "desc": "Bludit CMS - Stored Cross-Site Scripting (XSS)",
+      "id": "EDB-0F4603E3",
+      "desc": "Bludit CMS 3.22.0 - Authenticated Stored Cross-Site Scripting (XSS)",
       "severity": "HIGH",
       "source": "Exploit-DB",
       "date": "2026-12-29",
@@ -11237,8 +11237,8 @@
       "cwe": ""
     },
     {
-      "id": "EDB-4CD95151",
-      "desc": "C-MOR 6.0104 - Cross-Site Scripting (XSS)",
+      "id": "EDB-8320CED4",
+      "desc": "C-MOR <= 6.0104 - Cross-Site Scripting (XSS)",
       "severity": "HIGH",
       "source": "Exploit-DB",
       "date": "2026-12-29",

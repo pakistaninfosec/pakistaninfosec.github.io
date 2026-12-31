@@ -3,20 +3,24 @@
     {
       "date": "2026-12-31",
       "stats": {
-        "new": 639,
+        "new": 140,
         "changed": 0,
         "removed": 0,
-        "total": 817827,
-        "zeroday": 122,
-        "exploited": 72,
+        "total": 817967,
+        "zeroday": 123,
+        "exploited": 73,
         "pakistan": 17
       },
-      "summary": "Today's digest contains 639 vulnerabilities across 5 sources. 122 zero-day exploits detected, 72 actively exploited from CISA KEV, and 17 Pakistan CERT/NCCS advisories.",
+      "summary": "Today's digest contains 140 vulnerabilities across 4 sources. 123 zero-day exploits detected, 73 actively exploited from CISA KEV, and 17 Pakistan CERT/NCCS advisories.",
       "sections": [
         {
           "label": "Zero Day Exploits",
           "color": "red",
           "items": [
+            {
+              "id": "CVE-2026-160777",
+              "desc": "Halo Service Solutions HaloPSA contains an authentication bypass using an alternate path or channel vulnerability in the /api/Tickets endpoint that allows an unauthenticated attacker to access trusted ticket-import functionality and execute attacker-controlled SQL operations as the HaloPSA database login. This can be used to create an Administrator API application, reset administrator passwords, and delete tickets."
+            },
             {
               "id": "CVE-2026-107105",
               "desc": "Trellix HX Console contains an authentication bypass using an alternate path or channel vulnerability. An unauthenticated remote attacker with network access to an affected HX Console may send specially crafted data to bypass application authorization controls and upload arbitrary files to the security-content update directory. This vulnerability can be chained with CVE-2026-107101 and CVE-2026-13403."
@@ -52,10 +56,6 @@
             {
               "id": "CVE-2026-161211",
               "desc": "Validator Nu.Validator contains an improper control of generation of code vulnerability which can allow an unauthenticated remote attacker to supply a malicious schema to an affected checker web service, which can result in arbitrary command execution in the context of the user running the checker service."
-            },
-            {
-              "id": "CVE-2026-52728",
-              "desc": "pluginsGLPI GenericObject contains an improper control of generation of code vulnerability in object-type name handling. An authenticated user with permission to update GenericObject object types can inject PHP code into generated locale files, leading to arbitrary code execution in the web-server context. The vulnerability has been observed chained with a separate authorization weakness to achieve unauthenticated remote code execution."
             }
           ]
         },
@@ -64,6 +64,10 @@
           "color": "orange",
           "items": [
             {
+              "id": "CVE-2026-160777",
+              "desc": "Halo Service Solutions HaloPSA contains an authentication bypass using an alternate path or channel vulnerability in the /api/Tickets endpoint that allows an unauthenticated attacker to access trusted ticket-import functionality and execute attacker-controlled SQL operations as the HaloPSA database login. This can be used to create an Administrator API application, reset administrator passwords, and delete tickets."
+            },
+            {
               "id": "CVE-2026-107105",
               "desc": "Trellix HX Console contains an authentication bypass using an alternate path or channel vulnerability. An unauthenticated remote attacker with network access to an affected HX Console may send specially crafted data to bypass application authorization controls and upload arbitrary files to the security-content update directory. This vulnerability can be chained with CVE-2026-107101 and CVE-2026-13403."
             },
@@ -98,10 +102,6 @@
             {
               "id": "CVE-2026-161211",
               "desc": "Validator Nu.Validator contains an improper control of generation of code vulnerability which can allow an unauthenticated remote attacker to supply a malicious schema to an affected checker web service, which can result in arbitrary command execution in the context of the user running the checker service."
-            },
-            {
-              "id": "CVE-2026-52728",
-              "desc": "pluginsGLPI GenericObject contains an improper control of generation of code vulnerability in object-type name handling. An authenticated user with permission to update GenericObject object types can inject PHP code into generated locale files, leading to arbitrary code execution in the web-server context. The vulnerability has been observed chained with a separate authorization weakness to achieve unauthenticated remote code execution."
             }
           ]
         },
